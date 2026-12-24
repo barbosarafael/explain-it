@@ -85,7 +85,10 @@ def run(command, request, folder):
             subprocess.run(["taskkill", "/F", "/T", "/PID", str(process.pid)], capture_output=True, **alone)
         else:
             os.killpg(process.pid, signal.SIGKILL)
-        process.communicate()
+        try:  # something it had just started may still hold the output: do not wait for that
+            process.communicate(timeout=5)
+        except subprocess.TimeoutExpired:
+            pass
         if isinstance(error, subprocess.TimeoutExpired):
             raise AIError("aiTimeout") from None
         raise

@@ -108,7 +108,7 @@ class Command(Base):
         self.assertIn('"no-such-ai" não foi encontrada', self.explain("cache", "--no-open")[2])
         os.environ["EXPLAIN_IT_AI"] = str(self.program("fake-ai", "import time; time.sleep(30)"))
         started = time.monotonic()
-        with mock.patch.object(ai, "TIMEOUT", 0.5):
+        with mock.patch.object(ai, "TIMEOUT", 2):
             self.assertIn("demorou demais", self.explain("cache", "--no-open")[2])
         self.assertLess(time.monotonic() - started, 15)  # nothing it started is left running
 
