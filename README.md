@@ -2,13 +2,9 @@
 
 Turns a question into a short, visual and interactive HTML lesson. Works with any AI tool that can read and write files.
 
-![How it works: ask anything, pick a size, apply the method, then learn screen by screen. A missed question sends you back to review the screen.](docs/process.png)
+![How it works in four steps: ask "API or MCP?", pick the short size, apply the method, then learn through six screens that end in a question.](docs/demo.gif)
 
-## See it working
-
-![A lesson in action: a drawing builds up, then a question is missed, explained and answered right.](docs/lesson.gif)
-
-To try the whole lesson, download the repository and open `examples/api-vs-mcp/index.html` in a browser.
+To try this lesson yourself, download the repository and open `examples/api-vs-mcp-short/index.html` in a browser.
 
 ## How to ask
 
@@ -30,7 +26,8 @@ If your tool does not load the instructions by itself, start with: `Read AGENTS.
 | `CLAUDE.md`, `GEMINI.md` | One-line pointers to `AGENTS.md` |
 | `METHOD.md` | The rules of a good lesson |
 | `ROADMAP.md` | Project stages and backlog |
-| `examples/api-vs-mcp/` | The approved lesson, used as the quality bar |
+| `examples/api-vs-mcp/` | The approved full lesson, in PT-BR, used as the quality bar |
+| `examples/api-vs-mcp-short/` | The short lesson shown above, in English |
 | `tests/test_lesson.py` | Opens a lesson in 12 screen sizes and looks for defects |
 
 ## Status

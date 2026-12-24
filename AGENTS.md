@@ -15,7 +15,7 @@ This repository creates visual HTML lessons. These instructions apply to any AI 
 1. Read `METHOD.md` before creating or changing a lesson.
 2. If the request gives no size, use **medium**. Map the user's words: "curta" → `short`, "média" → `medium`, "completa" → `full`.
 3. Only the **full** size needs an approved plan before building.
-4. Use `examples/api-vs-mcp/` as the bar for structure, look and quality.
+4. Use `examples/api-vs-mcp/` as the bar for structure, look and quality. For the short size, also see `examples/api-vs-mcp-short/`. It is in English only for the README demo; lessons still default to PT-BR.
 5. Save each new lesson in `lessons/<topic>/index.html`.
 6. Before delivering, run `python tests/test_lesson.py lessons/<topic>/index.html`. If you cannot run code, say so and hand the command to the user.
 7. The lesson must be a single HTML file that opens in any browser, with no build step.

@@ -12,6 +12,7 @@
 - [x] Three sizes defined
 - [x] API vs MCP lesson as the example
 - [x] Backlog recorded
+- [x] Short version of the same lesson, shown in the README demo
 - [x] Instructions that work with any AI tool
 
 **Done when:** every approved rule is in the repo.
@@ -55,3 +56,4 @@ Do not start before stage 3 is done.
 | 2026-12-24 | Focus on stages 1 to 3; integrations stay in the backlog |
 | 2026-12-24 | Repository in English; output in PT-BR by default |
 | 2026-12-24 | Works with any AI tool: rules live in `AGENTS.md` |
+| 2026-12-24 | README demo is one GIF of the four steps, all in English |
