@@ -74,12 +74,16 @@ def find(name):
 def run(command, request, folder):
     """Run the tool without opening a console window. On timeout, stop it and everything it started."""
     alone = {"creationflags": subprocess.CREATE_NO_WINDOW} if WINDOWS else {"start_new_session": True}
-    process = subprocess.Popen(
-        command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-        cwd=folder, text=True, encoding="utf-8", errors="replace", **alone,
-    )
+    # The request goes in as a file: writing it to a tool that is stuck would block past the time limit on Windows
+    with tempfile.TemporaryFile() as given:
+        given.write(request.encode("utf-8"))
+        given.seek(0)
+        process = subprocess.Popen(
+            command, stdin=given, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            cwd=folder, text=True, encoding="utf-8", errors="replace", **alone,
+        )
     try:
-        out, err = process.communicate(request, timeout=TIMEOUT)
+        out, err = process.communicate(timeout=TIMEOUT)
     except BaseException as error:
         if WINDOWS:
             subprocess.run(["taskkill", "/F", "/T", "/PID", str(process.pid)], capture_output=True, **alone)
