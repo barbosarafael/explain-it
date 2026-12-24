@@ -6,16 +6,22 @@ jobs:
   linux:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: ./install.sh
-      - run: .venv/bin/python -m unittest discover tests
+      - name: Tests
+        run: |
+          .venv/bin/python -m unittest discover tests 2>&1 | tee out.txt
+          if [ "${PIPESTATUS[0]}" -ne 0 ]; then
+            echo "::error::$(tail -45 out.txt | sed ':a;N;$!ba;s/\n/%0A/g')"
+            exit 1
+          fi
   windows:
     runs-on: windows-latest
     env:
       PYTHONUTF8: "1"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Install with the same file people double-click

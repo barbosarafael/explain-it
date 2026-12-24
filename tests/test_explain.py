@@ -31,7 +31,7 @@ class Base(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.dir = Path(folder.name)
         self.opened = []
-        env = {"EXPLAIN_IT_LESSONS": str(self.dir / "lessons"), "HOME": str(self.dir), "XDG_DATA_HOME": str(self.dir / "data")}
+        env = {"EXPLAIN_IT_LESSONS": str(self.dir / "lessons"), "XDG_DATA_HOME": str(self.dir / "data")}
         for patch in (mock.patch.dict(os.environ, env), mock.patch.object(cli.webbrowser, "open", self.opened.append)):
             patch.start()
             self.addCleanup(patch.stop)

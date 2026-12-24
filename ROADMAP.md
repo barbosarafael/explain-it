@@ -25,6 +25,7 @@ From a question to a lesson, without opening an AI tool.
 - [x] Command: `explain "question"` creates and opens the lesson
 - [x] Checks: content, drawings, quiz and layout; the AI fixes what they find, and a broken lesson is never shown
 - [x] Small window with a keyboard shortcut
+- [x] Windows and Linux, both tested on every change
 - [ ] Trial on the user's computer, with a real AI and 3 real questions
 
 **Done when:** the 3 lessons open and make sense. Also measure how long each one takes.
@@ -63,4 +64,5 @@ Do not start before stage 3 is done.
 | 2026-12-24 | Works with any AI tool: rules live in `AGENTS.md` |
 | 2026-12-24 | Other programs use it through a command, not an API or MCP, while everything runs on one computer |
 | 2026-12-24 | Lessons made by the command never wait for a plan to be approved |
+| 2026-12-24 | Works on Windows and Linux with the same command |
 | 2026-12-24 | README demo is one GIF of the four steps, all in English |

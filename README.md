@@ -8,7 +8,11 @@ To try this lesson yourself, download the repository and open `examples/api-vs-m
 
 ## Install
 
-You need Linux with Python 3.10 or newer, and Claude Code or Codex already signed in.
+You need Python 3.10 or newer, and Claude Code or Codex already signed in.
+
+**Windows:** download the repository (**Code → Download ZIP**), extract it to a folder you will keep, and double-click `install.bat`.
+
+**Linux:**
 
 ```bash
 git clone https://github.com/barbosarafael/explain-it
@@ -16,11 +20,18 @@ cd explain-it
 ./install.sh
 ```
 
+Do not move the folder afterwards. If you do, run the installer again.
+
 ## Ask
 
 Press **Ctrl + Alt + E**, type your question and press Enter. The browser shows the progress and then the lesson.
 
-On desktops where the shortcut cannot be added by itself, open **explain-it** from the app menu, or assign a key to `~/.local/bin/explain --box`. To pick another key: `./install.sh --shortcut "<Super><Shift>e"`.
+If the shortcut does not respond, open **explain-it** from the Start menu or your app menu. On Windows, a new shortcut may only work after you sign out and in again. To pick another key, run the installer again:
+
+| System | Example |
+|---|---|
+| Windows | `install.bat --shortcut "Ctrl+Shift+E"` |
+| Linux | `./install.sh --shortcut "<Super><Shift>e"` |
 
 From a terminal:
 
@@ -43,7 +54,7 @@ The path of the finished lesson goes to standard output. The exit code is 0 when
 
 ## Use another AI
 
-The AI only receives a request and answers with the lesson's content. It never touches your files. Claude Code is the default. To change it, create `~/.config/explain-it/config.json`:
+The AI only receives a request and answers with the lesson's content. It never touches your files. Claude Code is the default. To change it, create the file `.config/explain-it/config.json` in your user folder:
 
 ```json
 { "ai": "codex" }
@@ -75,4 +86,4 @@ A lesson that does not pass the checks is never shown.
 
 ## Status
 
-The template, the command, the checks and the small window work with a simulated AI. Next: real questions with a real AI (see `ROADMAP.md`).
+The template, the command, the checks and the small window work on Windows and Linux with a simulated AI. Next: real questions with a real AI (see `ROADMAP.md`).
