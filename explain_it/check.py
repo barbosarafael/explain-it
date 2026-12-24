@@ -3,6 +3,7 @@
 Usage:  python -m explain_it.check lessons/<topic>/index.html [--size medium]
 """
 import argparse
+import os
 import re
 import sys
 from pathlib import Path
@@ -142,6 +143,26 @@ def check_content(lesson, size=None):
     return errors
 
 
+def launch(p):
+    """Open the browser that came with the installation or, without it, Edge or Chrome from this computer."""
+    from playwright.sync_api import Error
+
+    choice, first = os.environ.get("EXPLAIN_IT_BROWSER"), None
+    for channel in [choice] if choice else [None, "msedge", "chrome"]:
+        try:
+            return p.chromium.launch(channel=channel)
+        except Error as error:
+            first = first or error
+    raise first
+
+
+def check_browser():
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as p:
+        launch(p).close()
+
+
 def open_page(browser, url, width, height, errors):
     page = browser.new_context(viewport={"width": width, "height": height}, reduced_motion="reduce").new_page()
     page.set_default_timeout(8000)
@@ -197,7 +218,7 @@ def check_lesson(path, size=None, log=lambda message: None):
 
     url, found = Path(path).resolve().as_uri(), []
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = launch(p)
         page = open_page(browser, url, 1100, 760, found)
         lesson = page.evaluate("() => window.LESSON && {size: LESSON.size, screens: LESSON.screens}")
         if not lesson or not lesson["screens"]:

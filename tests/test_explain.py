@@ -205,6 +205,26 @@ class Checks(Base):
             self.assertEqual(check.check_lesson(folder / "index.html"), [])
 
 
+class Browser(unittest.TestCase):
+    def test_uses_the_computers_browser_when_the_download_is_missing(self):
+        from playwright.sync_api import Error
+
+        tried = []
+
+        def fake(channel):
+            tried.append(channel)
+            if channel != "chrome":
+                raise Error(f"no {channel}")
+            return "browser"
+
+        p = mock.Mock()
+        p.chromium.launch = fake
+        self.assertEqual(check.launch(p), "browser")
+        self.assertEqual(tried, [None, "msedge", "chrome"])
+        with mock.patch.dict(os.environ, {"EXPLAIN_IT_BROWSER": "msedge"}), self.assertRaisesRegex(Error, "no msedge"):
+            check.launch(p)
+
+
 class SmallWindow(Base):
     def test_real_window(self):
         if not box.has_tk():

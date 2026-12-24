@@ -15,7 +15,13 @@ if [ ! -x .venv/bin/pip ] && ! python3 -m venv .venv; then
   exit 1
 fi
 .venv/bin/pip install --quiet -r requirements.txt
-.venv/bin/playwright install chromium
+if ! .venv/bin/playwright install --only-shell chromium; then
+  echo "The download failed. Trying the browser already on this computer..."
+  .venv/bin/python -c 'from explain_it.check import check_browser; check_browser()' 2>/dev/null || {
+    echo "No browser could be used to check the lessons. Try again on another network, or install Google Chrome." >&2
+    exit 1
+  }
+fi
 
 mkdir -p "$HOME/.local/bin"
 cat > "$HOME/.local/bin/explain" <<WRAPPER

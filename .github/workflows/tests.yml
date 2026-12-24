@@ -50,6 +50,14 @@ jobs:
           $page = & explain "O que é cache?" --no-open
           if ($LASTEXITCODE -ne 0) { throw 'the command failed' }
           if (-not (Test-Path $page)) { throw "no lesson at $page" }
+      - name: Installs and checks a lesson with Edge when the download fails
+        shell: cmd
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}\empty
+          PLAYWRIGHT_DOWNLOAD_HOST: http://127.0.0.1:9
+        run: |
+          call install.bat || exit /b 1
+          .venv\Scripts\python.exe -m explain_it.check examples/api-vs-mcp/index.html || exit /b 1
       - name: Tests
         shell: pwsh
         run: |

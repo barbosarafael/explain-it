@@ -76,8 +76,14 @@ def main():
         subprocess.run([sys.executable, "-m", "venv", str(ROOT / ".venv")], check=True)
     subprocess.run([python, "-m", "pip", "install", "--quiet", "--disable-pip-version-check", "-r", ROOT / "requirements.txt"], check=True)
 
-    step("Downloading the browser that checks the lessons (2 of 4). This can take a few minutes")
-    subprocess.run([python, "-m", "playwright", "install", "chromium"], check=True)
+    step("Downloading the browser that checks the lessons (2 of 4)")
+    slow_network = {**os.environ, "PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT": "120000"}
+    if subprocess.run([python, "-m", "playwright", "install", "--only-shell", "chromium"], env=slow_network).returncode:
+        print("\nThe download failed. Trying the browser already on this computer (Edge or Chrome)...", flush=True)
+        test = [python, "-c", "from explain_it.check import check_browser; check_browser()"]
+        if subprocess.run(test, cwd=ROOT, capture_output=True).returncode:
+            sys.exit("No browser could be used to check the lessons. Try again on another network, or install Google Chrome.")
+        print("It works. The installation goes on.", flush=True)
 
     step("Creating the explain command (3 of 4)")
     local, roaming = Path(os.environ["LOCALAPPDATA"]), Path(os.environ["APPDATA"])
