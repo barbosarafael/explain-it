@@ -88,7 +88,7 @@ No hook at the opening. Always in this order:
 
 ## 7. Facts
 
-- Search official sources for what may have changed in the topic.
+- Search official sources for what may have changed in the topic. If you have no web access, say so and list what was not checked.
 - Check the technical facts before delivering.
 - If something was simplified, say what.
 
@@ -103,9 +103,9 @@ No hook at the opening. Always in this order:
 
 ## 9. Where the rules come from
 
-The method combines what was adjusted while making the example lesson with ideas from the [Education Agent Skills Library](https://github.com/GarethManning/education-agent-skills) by Gareth Manning (CC BY-SA 4.0). The library is not required to create a lesson. If it is installed, these skills help:
+The method combines what was adjusted while making the example lesson with ideas from the [Education Agent Skills Library](https://github.com/GarethManning/education-agent-skills) by Gareth Manning (CC BY-SA 4.0). The library is optional and works with several AI tools. These are the parts that apply here, installed or read straight from its repository:
 
-| Moment | Skills |
+| Moment | Library skills |
 |---|---|
 | Creating | cognitive-load-analyser, dual-coding-designer, variation-theory-task-designer, hinge-question-designer, digital-worked-example-sequence, transfer-bridge |
 | Reviewing | assessment-validity-checker, checking-for-understanding-protocol-designer, udl-lesson-auditor |
