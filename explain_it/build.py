@@ -22,14 +22,16 @@ def interface_text(lang, part):
 def build(content, lang="pt-BR", title="explain-it"):
     if re.search(r"</script", content, re.I):
         raise ValueError("the content must not contain a closing script tag")
+    words = interface_text(lang, "lesson")
     parts = {
         "LANG": html.escape(lang),
         "TITLE": html.escape(title),
-        "UI": json.dumps(interface_text(lang, "lesson"), ensure_ascii=False),
+        "UI": json.dumps(words, ensure_ascii=False),
+        "BROKEN": json.dumps(words["broken"], ensure_ascii=False),
         "CONTENT": content.strip(),
     }
     page = (ROOT / "template" / "page.html").read_text(encoding="utf-8")
-    return re.sub(r"\{\{(LANG|TITLE|UI|CONTENT)\}\}", lambda m: parts[m[1]], page)
+    return re.sub(r"\{\{(LANG|TITLE|UI|BROKEN|CONTENT)\}\}", lambda m: parts[m[1]], page)
 
 
 def status_page(state, question, lang, until=0, details=()):

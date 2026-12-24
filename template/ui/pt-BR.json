@@ -20,13 +20,12 @@
     "score": "{n} de {total}",
     "done": "Você pegou a ideia.",
     "firstTry": "certas na primeira tentativa",
-    "redo": "Refazer as que faltam"
+    "redo": "Refazer as que faltam",
+    "broken": "Esta aula veio com defeito. Faça a mesma pergunta de novo e escolha “Criar outra”."
   },
   "command": {
     "preparing": "Preparando sua aula",
     "writing": "Escrevendo os textos e os desenhos.",
-    "checking": "Conferindo cada tela.",
-    "fixing": "Corrigindo o que a conferência encontrou.",
     "failed": "Não deu para criar esta aula",
     "failedHint": "Pergunte de novo em alguns minutos. Se continuar, o motivo está abaixo.",
     "stopped": "A preparação parou no meio",
@@ -35,7 +34,6 @@
     "aiFailed": "A IA não conseguiu responder.",
     "aiTimeout": "A IA demorou demais para responder.",
     "noLesson": "A IA respondeu, mas sem uma aula.",
-    "checksFailed": "A aula ficou pronta, mas não passou na conferência.",
     "boxTitle": "explain-it",
     "boxText": "O que você quer entender?",
     "boxQuestion": "Pergunta",

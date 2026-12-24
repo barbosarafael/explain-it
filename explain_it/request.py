@@ -3,7 +3,7 @@ import json
 
 from . import ROOT, SIZES
 from .build import interface_text
-from .check import MAX_LABEL, MAX_QUESTION, MAX_WHY
+from .check import MAX_LABEL, MAX_QUESTION, MAX_TEXT, MAX_TITLE, MAX_WHY
 
 LANGUAGES = {"pt-BR": "Brazilian Portuguese (PT-BR)", "en": "English"}
 
@@ -58,29 +58,11 @@ Match their quality. Do not copy their topic, drawings or sentences.
 - Size: `{size}`, so {low} to {high} screens, counting {count} question(s). The last {at_end} screen(s) are the questions with `final: true`.{middle}
 - Language: everything the learner reads is in {language}, except real technical terms. Code and comments are in English.{language_note}
 - {facts}
+- Titles have up to {MAX_TITLE} characters and the text of a frame up to {MAX_TEXT}.
 - Questions have up to {MAX_QUESTION} characters, options up to {MAX_LABEL} and each `why` up to {MAX_WHY}.
 - There is nobody to approve a plan or answer questions: go straight to the finished lesson.
-- Before answering, go through every drawing and work out whether each text fits its box and nothing overlaps.
+- Nothing checks your answer before the learner sees it. Go through every drawing first and work out whether each text fits its box, nothing overlaps, and every name you use exists in the kit. Then read the code once more for syntax errors.
 
 Answer with one ```js block holding the complete `content.js`, and nothing else.{material}
 """
 
-
-def fix(request, content, errors):
-    listed = "\n".join(f"- {e}" for e in errors[:40])
-    return f"""{request}
-
-# Fix this version
-
-This is your previous version. The automatic checks found the defects listed after it.
-
-```js
-{content}
-```
-
-{listed}
-
-Messages that start with a screen size, such as "375x720", mean the page did not fit there: shorten the title, text, question or options of that screen, or lower the question's `height`.
-
-Fix every defect, and only what they need: keep the rest as it is. Answer with one ```js block holding the complete corrected `content.js`, and nothing else.
-"""

@@ -8,9 +8,10 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: ./install.sh
+      - run: pip install -r requirements-dev.txt && playwright install --with-deps chromium
       - name: Tests
         run: |
-          .venv/bin/python -m unittest discover tests 2>&1 | tee out.txt
+          python3 -m unittest discover tests 2>&1 | tee out.txt
           if [ "${PIPESTATUS[0]}" -ne 0 ]; then
             echo "::error::$(tail -45 out.txt | sed ':a;N;$!ba;s/\n/%0A/g')"
             exit 1
@@ -50,18 +51,12 @@ jobs:
           $page = & explain "O que é cache?" --no-open
           if ($LASTEXITCODE -ne 0) { throw 'the command failed' }
           if (-not (Test-Path $page)) { throw "no lesson at $page" }
-      - name: Installs and checks a lesson with Edge when the download fails
+      - run: pip install -r requirements-dev.txt && playwright install chromium
         shell: cmd
-        env:
-          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}\empty
-          PLAYWRIGHT_DOWNLOAD_HOST: http://127.0.0.1:9
-        run: |
-          call install.bat || exit /b 1
-          .venv\Scripts\python.exe -m explain_it.check examples/api-vs-mcp/index.html || exit /b 1
       - name: Tests
         shell: pwsh
         run: |
-          .venv\Scripts\python.exe -m unittest discover tests 2>&1 | Tee-Object -Variable out
+          python -m unittest discover tests 2>&1 | Tee-Object -Variable out
           if ($LASTEXITCODE -ne 0) {
             $text = ($out | Select-Object -Last 45) -join '%0A'
             Write-Output "::error::$text"

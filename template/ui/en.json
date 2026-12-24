@@ -20,13 +20,12 @@
     "score": "{n} of {total}",
     "done": "You got the idea.",
     "firstTry": "right on the first try",
-    "redo": "Try again"
+    "redo": "Try again",
+    "broken": "This lesson came out broken. Ask the same question again and choose “Create another”."
   },
   "command": {
     "preparing": "Preparing your lesson",
     "writing": "Writing the text and the drawings.",
-    "checking": "Checking every screen.",
-    "fixing": "Fixing what the checks found.",
     "failed": "This lesson could not be created",
     "failedHint": "Ask again in a few minutes. If it keeps failing, the reason is below.",
     "stopped": "The preparation stopped halfway",
@@ -35,7 +34,6 @@
     "aiFailed": "The AI could not answer.",
     "aiTimeout": "The AI took too long to answer.",
     "noLesson": "The AI answered, but without a lesson.",
-    "checksFailed": "The lesson was written, but did not pass the checks.",
     "boxTitle": "explain-it",
     "boxText": "What do you want to understand?",
     "boxQuestion": "Question",

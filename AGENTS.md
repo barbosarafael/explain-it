@@ -19,14 +19,15 @@ If the `explain` command is installed and signed in to an AI, `explain "question
 3. In a conversation, the **full** size needs an approved plan before building. Lessons made by the `explain` command never stop for approval.
 4. Use `examples/api-vs-mcp/content.js` as the bar for structure, look and quality. For the short size, also see `examples/api-vs-mcp-short/content.js`. It is in English only for the README demo; lessons still default to PT-BR.
 5. Write only `lessons/<topic>/content.js`. Layout, navigation and quiz come from the template: never copy them into a lesson.
-6. Build it with `python -m explain_it.build lessons/<topic>/content.js`, then run `python -m explain_it.check lessons/<topic>/index.html`. If you cannot run code, say so and hand the commands to the user.
+6. Build it with `python -m explain_it.build lessons/<topic>/content.js`, then, if `requirements-dev.txt` is installed, run `python -m explain_it.check lessons/<topic>/index.html`. If you cannot run code, say so and hand the commands to the user.
 
 `lessons/` is not committed: lessons may hold private material, and this repository is public.
 
 ## Changing the project
 
 - After changing the template or an example, rebuild both examples (`--lang en` for the short one).
-- Run `python -m unittest discover tests` before committing.
+- Run `pip install -r requirements-dev.txt`, `playwright install chromium` and `python -m unittest discover tests` before committing.
+- The `explain` command must run with Python alone: no packages and no downloads for the user.
 
 ## Working with the user
 

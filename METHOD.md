@@ -96,7 +96,7 @@ No hook at the opening. Always in this order:
 
 - [ ] Every frame has at most 2 sentences
 - [ ] The number of screens and questions matches the chosen size
-- [ ] The checks passed in every screen size
+- [ ] When the checks are available: they passed in every screen size
 - [ ] In a conversation: the screens were looked at one by one, not only checked
 - [ ] The questions were answered both right and wrong
 - [ ] What was not verified was stated honestly

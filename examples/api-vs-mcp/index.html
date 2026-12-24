@@ -68,8 +68,11 @@ nav button:disabled{opacity:.4;cursor:default}
 <div id="ui" hidden></div>
 </section>
 <nav><button id="pv" disabled></button><button id="nx"></button></nav>
-</main><script>{
-const UI={"back": "Voltar", "next": "Avançar", "replay": "Repetir a animação", "navigation": "Navegação", "backToQuestion": "Voltar à pergunta", "toQuestion": "Ir para a pergunta", "toQuiz": "Ir para o quiz", "seeResult": "Ver resultado", "again": "Ver a aula de novo", "review": "Rever esse frame", "yes": "Isso!", "notYet": "Ainda não.", "tryAgain": "Tente de novo.", "answerIs": "A certa é:", "finalQuestion": "Pergunta final", "quiz": "Quiz: pergunta {n} de {total}", "result": "Resultado", "score": "{n} de {total}", "done": "Você pegou a ideia.", "firstTry": "certas na primeira tentativa", "redo": "Refazer as que faltam"};
+</main><script>
+// If the content cannot even start, say so instead of leaving an empty page
+addEventListener('error',()=>{if(!window.LESSON)document.querySelector('main').textContent="Esta aula veio com defeito. Faça a mesma pergunta de novo e escolha “Criar outra”."});
+</script><script>{
+const UI={"back": "Voltar", "next": "Avançar", "replay": "Repetir a animação", "navigation": "Navegação", "backToQuestion": "Voltar à pergunta", "toQuestion": "Ir para a pergunta", "toQuiz": "Ir para o quiz", "seeResult": "Ver resultado", "again": "Ver a aula de novo", "review": "Rever esse frame", "yes": "Isso!", "notYet": "Ainda não.", "tryAgain": "Tente de novo.", "answerIs": "A certa é:", "finalQuestion": "Pergunta final", "quiz": "Quiz: pergunta {n} de {total}", "result": "Resultado", "score": "{n} de {total}", "done": "Você pegou a ideia.", "firstTry": "certas na primeira tentativa", "redo": "Refazer as que faltam", "broken": "Esta aula veio com defeito. Faça a mesma pergunta de novo e escolha “Criar outra”."};
 const $=i=>document.getElementById(i);
 
 // ---------- Drawing kit (documented in template/KIT.md) ----------
@@ -139,13 +142,13 @@ const partOf=x=>x.part||(FINAL.length==1?UI.finalQuestion:UI.quiz.replace('{n}',
 function show(n){i=n;clearTimeout(tm);const x=S[n],f=x&&!isQ(x);$('hd').hidden=$('tx').hidden=!f;$('v').style.display=f?'':'none';$('ui').hidden=f;
  $('pv').disabled=n<=0;$('nx').classList.remove('rdy');
  $('nx').textContent=back!==null?UI.backToQuestion:n==FIRST-1?(FINAL.length==1?UI.toQuestion:UI.toQuiz):n==END-1?UI.seeResult:n==END?UI.again:UI.next;
- if(f){out='';endAt=0;x.draw();$('part').textContent=partOf(x);$('tt').textContent=x.title;$('tx').textContent=x.text;$('v').innerHTML=out;$('v').setAttribute('aria-label',x.title+'. '+x.text);tm=setTimeout(()=>$('nx').classList.add('rdy'),endAt*1000)}
+ if(f){out='';endAt=0;try{x.draw()}catch(e){reportError(e)}$('part').textContent=partOf(x);$('tt').textContent=x.title;$('tx').textContent=x.text;$('v').innerHTML=out;$('v').setAttribute('aria-label',x.title+'. '+x.text);tm=setTimeout(()=>$('nx').classList.add('rdy'),endAt*1000)}
  else if(x)ask(x);else result()}
 function ask(q){const ui=$('ui');ui.className='q';$('part').textContent=partOf(q);
  ui.innerHTML=`<h2>${q.question}</h2><svg id="qs" viewBox="0 0 700 ${q.height||190}" aria-hidden="true"></svg><div class="op${q.inline?' ln':''}">${q.order.map(j=>`<button data-j="${j}"><span>${q.options[j].label}</span><em></em></button>`).join('')}</div><p id="fb" aria-live="polite"></p><button class="bt" id="rv" style="visibility:hidden">${UI.review}</button>`;
  const b=[...ui.querySelectorAll('.op button')],r=right(q);
  // 1st miss: only the reason. The answer shows when the learner gets it right or misses twice
- const paint=()=>{const u=q.options[q.tries.at(-1)],f=isDone(q),ok=isRight(q);$('qs').innerHTML=q.draw(f);if(!u)return;
+ const paint=()=>{const u=q.options[q.tries.at(-1)],f=isDone(q),ok=isRight(q);try{$('qs').innerHTML=q.draw(f)}catch(e){reportError(e)}if(!u)return;
   b.forEach(x=>{const j=+x.dataset.j,er=q.tries.includes(j)&&j!=r,c=f&&j==r;x.disabled=f||er;x.className=c?'ok':er?'no':f?'dim':'';x.querySelector('em').textContent=c?'✓':er?'✕':''});
   $('fb').innerHTML=ok?`${UI.yes} ${u.why}`:f?`${u.why} ${UI.answerIs} ${q.options[r].label}.`:`${UI.notYet} ${u.why} ${UI.tryAgain}`;
   $('rv').style.visibility=ok?'hidden':'';$('nx').classList.toggle('rdy',f)};

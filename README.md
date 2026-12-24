@@ -8,7 +8,7 @@ To try this lesson yourself, download the repository and open `examples/api-vs-m
 
 ## Install
 
-You need Python 3.10 or newer, and Claude Code or Codex already signed in.
+You need Python 3.10 or newer, and Claude Code or Codex already signed in. The installer downloads nothing.
 
 **Windows:** download the repository (**Code → Download ZIP**), extract it to a folder you will keep, and double-click `install.bat`.
 
@@ -65,16 +65,14 @@ Any command that reads a request from standard input and prints the answer also 
 ## How it works
 
 ```
-question → AI writes content.js → template → checks → lesson opens
-                    ↑                          │
-                    └──── defects, up to 2x ───┘
+question → AI writes content.js → template → lesson opens
 ```
 
-A lesson that does not pass the checks is never shown.
+Lessons open as the AI wrote them. If one comes out wrong, ask again and choose **Criar outra** (Create another).
 
 | File | Purpose |
 |---|---|
-| `explain_it/` | The command, the small window and the checks |
+| `explain_it/` | The command and the small window |
 | `template/` | Layout, navigation, quiz and drawing kit shared by every lesson |
 | `METHOD.md` | The rules of a good lesson |
 | `AGENTS.md` | Instructions for AI tools working in this repository |
@@ -82,8 +80,8 @@ A lesson that does not pass the checks is never shown.
 | `ROADMAP.md` | Project stages and backlog |
 | `examples/api-vs-mcp/` | The approved full lesson, in PT-BR, used as the quality bar |
 | `examples/api-vs-mcp-short/` | The short lesson shown above, in English |
-| `tests/` | Tests that run without a real AI |
+| `tests/` | Tests for changing the project, without a real AI. They need `requirements-dev.txt` |
 
 ## Status
 
-The template, the command, the checks and the small window work on Windows and Linux with a simulated AI. Next: real questions with a real AI (see `ROADMAP.md`).
+The template, the command and the small window work on Windows and Linux with a simulated AI. Next: real questions with a real AI (see `ROADMAP.md`).

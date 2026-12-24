@@ -1,7 +1,6 @@
 """Install explain-it on Windows for the current user. Started by install.bat.
 
-Creates, without administrator rights:
-- .venv in this folder, with the browser used to check lessons;
+Downloads nothing. Creates, without administrator rights:
 - the `explain` command, in a folder that Windows already has in PATH;
 - "explain-it" in the Start menu, with a keyboard shortcut.
 """
@@ -30,7 +29,7 @@ $s.Save()
 
 
 def step(message):
-    print(f"\n> {message}", flush=True)
+    print(f"> {message}", flush=True)
 
 
 def command_file(python):
@@ -68,29 +67,14 @@ def main():
     parser = argparse.ArgumentParser(prog="install.bat", description="Install explain-it on Windows")
     parser.add_argument("--shortcut", default="Ctrl+Alt+E", help='for example "Ctrl+Shift+E"')
     args = parser.parse_args()
-    scripts = ROOT / ".venv" / "Scripts"
-    python = scripts / "python.exe"
+    python = Path(sys.executable)
 
-    step("Preparing Python (1 of 4)")
-    if not python.is_file():
-        subprocess.run([sys.executable, "-m", "venv", str(ROOT / ".venv")], check=True)
-    subprocess.run([python, "-m", "pip", "install", "--quiet", "--disable-pip-version-check", "-r", ROOT / "requirements.txt"], check=True)
-
-    step("Downloading the browser that checks the lessons (2 of 4)")
-    slow_network = {**os.environ, "PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT": "120000"}
-    if subprocess.run([python, "-m", "playwright", "install", "--only-shell", "chromium"], env=slow_network).returncode:
-        print("\nThe download failed. Trying the browser already on this computer (Edge or Chrome)...", flush=True)
-        test = [python, "-c", "from explain_it.check import check_browser; check_browser()"]
-        if subprocess.run(test, cwd=ROOT, capture_output=True).returncode:
-            sys.exit("No browser could be used to check the lessons. Try again on another network, or install Google Chrome.")
-        print("It works. The installation goes on.", flush=True)
-
-    step("Creating the explain command (3 of 4)")
+    step("Creating the explain command")
     local, roaming = Path(os.environ["LOCALAPPDATA"]), Path(os.environ["APPDATA"])
     write_command(python, local / "Microsoft" / "WindowsApps")
 
-    step("Creating the Start menu entry and the shortcut (4 of 4)")
-    write_shortcut(scripts / "pythonw.exe", roaming / "Microsoft" / "Windows" / "Start Menu" / "Programs", args.shortcut)
+    step("Creating the Start menu entry and the shortcut")
+    write_shortcut(python.with_name("pythonw.exe"), roaming / "Microsoft" / "Windows" / "Start Menu" / "Programs", args.shortcut)
 
     print(f"\nReady. Press {args.shortcut}, or open explain-it from the Start menu.")
     if not find("claude") and not find("codex"):

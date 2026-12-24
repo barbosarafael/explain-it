@@ -3,6 +3,7 @@
 Usage:  python -m unittest discover tests
 """
 import contextlib
+import importlib.util
 import io
 import json
 import os
@@ -22,6 +23,7 @@ from explain_it.build import build, status_page  # noqa: E402
 
 GOOD = (ROOT / "tests/fixtures/cache.js").read_text(encoding="utf-8")
 FENCE = "```"
+HAS_BROWSER = importlib.util.find_spec("playwright") is not None
 LINUX_ONLY = unittest.skipIf(WINDOWS, "Linux desktops only")
 
 
@@ -86,7 +88,6 @@ class Command(Base):
         self.assertEqual(code, 0)
         self.assertIn("lesson({", Path(out).read_text(encoding="utf-8"))
         self.assertEqual(self.opened, [Path(out).as_uri()])  # opened once, while still preparing
-        self.assertFalse(list(Path(out).parent.glob("draft*")))
         # Same question, written differently: opens at once, without asking the AI
         code, again, _ = self.explain("o que e  CACHE")
         self.assertEqual((code, again, len(self.requests())), (0, out, 1))
@@ -96,22 +97,6 @@ class Command(Base):
         self.assertTrue(Path(out).is_file())
         self.assertEqual(self.explain("O que é cache?", "--no-open")[1], other)
         self.assertEqual(len(self.opened), 2)
-
-    def test_defects_are_sent_back_and_fixed(self):
-        broken = GOOD.replace("Ela evita buscar a mesma coisa de novo.", "Ela evita buscar. De novo. E de novo.")
-        self.fake_ai(answer(broken), answer(GOOD))
-        code, out, _ = self.explain("cache", "--no-open")
-        self.assertEqual(code, 0)
-        self.assertIn("screen 1: text has 4 sentences", self.requests()[1])
-        self.assertEqual(json.loads((Path(out).parent / "lesson.json").read_text())["fixes"], 1)
-
-    def test_a_lesson_that_never_passes_is_not_shown(self):
-        self.fake_ai(answer("lesson({size:'short',screens:[]})"))
-        code, out, err = self.explain("cache", "--size", "curta")
-        self.assertEqual((code, out, len(self.requests())), (1, "", 1 + cli.FIXES))
-        page = next((self.dir / "lessons").glob("*/index.html"))
-        self.assertIn("Não deu para criar esta aula", page.read_text(encoding="utf-8"))
-        self.assertIsNone(cli.find_ready("cache", "short"))
 
     def test_problems_with_the_ai_are_explained(self):
         for code, words in (("import sys; sys.exit('not signed in')", "not signed in"), ("print('Desculpe, não consigo.')", "sem uma aula")):
@@ -172,6 +157,7 @@ class Command(Base):
         self.assertIn("The last 3 screen(s)", request.new_lesson("x", "full"))
 
 
+@unittest.skipUnless(HAS_BROWSER, "needs requirements-dev.txt")
 class Checks(Base):
     def found(self, old, new):
         self.assertEqual(GOOD.count(old), 1, old)
@@ -198,31 +184,27 @@ class Checks(Base):
             with self.subTest(words):
                 self.assertIn(words, self.found(old, new))
 
+    def test_broken_content_is_explained_to_the_learner(self):
+        from playwright.sync_api import sync_playwright
+
+        path = self.dir / "index.html"
+        with sync_playwright() as p:
+            page = p.chromium.launch().new_page()
+            for content in ("lesson({screens: [", "sever();"):  # does not even parse; stops before starting
+                path.write_text(build(content), encoding="utf-8")
+                page.goto(path.as_uri())
+                self.assertIn("Esta aula veio com defeito", page.inner_text("main"))
+            # One bad drawing does not stop the rest of the lesson
+            path.write_text(build(GOOD.replace("still(server(590, 230));", "still(sever());")), encoding="utf-8")
+            page.goto(path.as_uri())
+            page.click("#nx")
+            self.assertEqual(page.inner_text("#tt"), "Sem cache: buscar toda vez")
+
     def test_examples_match_the_template_and_pass(self):
         for name, lang in (("api-vs-mcp", "pt-BR"), ("api-vs-mcp-short", "en")):
             folder = ROOT / "examples" / name
             self.assertEqual((folder / "index.html").read_text(encoding="utf-8"), build((folder / "content.js").read_text(encoding="utf-8"), lang))
             self.assertEqual(check.check_lesson(folder / "index.html"), [])
-
-
-class Browser(unittest.TestCase):
-    def test_uses_the_computers_browser_when_the_download_is_missing(self):
-        from playwright.sync_api import Error
-
-        tried = []
-
-        def fake(channel):
-            tried.append(channel)
-            if channel != "chrome":
-                raise Error(f"no {channel}")
-            return "browser"
-
-        p = mock.Mock()
-        p.chromium.launch = fake
-        self.assertEqual(check.launch(p), "browser")
-        self.assertEqual(tried, [None, "msedge", "chrome"])
-        with mock.patch.dict(os.environ, {"EXPLAIN_IT_BROWSER": "msedge"}), self.assertRaisesRegex(Error, "no msedge"):
-            check.launch(p)
 
 
 class SmallWindow(Base):

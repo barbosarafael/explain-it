@@ -18,9 +18,7 @@ from pathlib import Path
 
 from . import ROOT, SIZES, ai, request
 from .build import build, interface_text, status_page
-from .check import check_lesson
 
-FIXES = 2  # how many times the AI may correct a lesson
 MAX_CONTEXT = 60_000  # characters
 SIZE_WORDS = {"curta": "short", "curto": "short", "média": "medium", "media": "medium", "médio": "medium", "completa": "full", "completo": "full"}
 
@@ -91,41 +89,22 @@ def create(question, size="medium", lang="pt-BR", context="", open_it=False):
     """Create the lesson and return (path, None), or (None, reason) when it could not be made."""
     words, started = interface_text(lang, "command"), time.monotonic()
     folder = new_folder(question, size, lang, context)
-    page, draft = folder / "index.html", folder / "draft.html"
-    until = time.time() + (ai.TIMEOUT + 180) * (FIXES + 1)
-
-    def status(state):
-        write(page, status_page(state, question, lang, until))
-        say(words[state])
+    page = folder / "index.html"
+    until = time.time() + ai.TIMEOUT + 60
 
     def fail(reason, details=()):
         details = [reason, *(d for d in details if d)]
         write(page, status_page("failed", question, lang, details=details[:9]))
-        draft.unlink(missing_ok=True)
         return None, details
 
-    status("writing")
+    write(page, status_page("writing", question, lang, until))
+    say(words["writing"])
     if open_it:
         show(page)
-    asked = wanted = request.new_lesson(question, size, lang, context)
     try:
-        for attempt in range(FIXES + 1):
-            content = ai.ask(asked, web=not context)
-            write(folder / "content.js", content + "\n")
-            status("checking")
-            try:
-                write(draft, build(content, lang, question))
-                errors = check_lesson(draft, size)
-            except ValueError as error:
-                errors = [str(error)]
-            if not errors:
-                break
-            for error in errors:
-                say(f"  - {error}")
-            if attempt == FIXES:
-                return fail(words["checksFailed"], errors)
-            status("fixing")
-            asked = request.fix(wanted, content, errors)
+        content = ai.ask(request.new_lesson(question, size, lang, context), web=not context)
+        write(folder / "content.js", content + "\n")
+        lesson = build(content, lang, question)
     except ai.AIError as error:
         return fail(words[error.key].format(**error.values), [error.detail])
     except KeyboardInterrupt:
@@ -136,10 +115,10 @@ def create(question, size="medium", lang="pt-BR", context="", open_it=False):
     record = {
         "question": question, "size": size, "lang": lang, "from_material": bool(context),
         "created": datetime.now().astimezone().isoformat(timespec="seconds"),
-        "seconds": round(time.monotonic() - started), "fixes": attempt,
+        "seconds": round(time.monotonic() - started),
     }
     write(folder / "lesson.json", json.dumps(record, ensure_ascii=False, indent=2) + "\n")
-    replace(draft, page)
+    write(page, lesson)
     return page, None
 
 
