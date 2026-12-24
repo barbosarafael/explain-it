@@ -13,9 +13,12 @@ import os
 import re
 import shlex
 import shutil
+import signal
 import subprocess
 import tempfile
 from pathlib import Path
+
+from . import WINDOWS
 
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "explain-it" / "config.json"
 TIMEOUT = 15 * 60  # seconds for one answer
@@ -52,27 +55,57 @@ def chosen():
 def command_for(choice, web):
     if isinstance(choice, str) and choice in PRESETS:
         return PRESETS[choice](web)
-    return shlex.split(choice) if isinstance(choice, str) else list(choice)
+    if not isinstance(choice, str):
+        return list(choice)
+    if Path(choice).is_file():
+        return [choice]
+    # Windows paths have backslashes, which the default rules would remove
+    return [part.strip('"') for part in shlex.split(choice, posix=False)] if WINDOWS else shlex.split(choice)
+
+
+def find(name):
+    """Full path of the tool. A keyboard shortcut may start with a short PATH, so look where they install too."""
+    usual = [Path.home() / ".local" / "bin", Path.home() / ".claude" / "local"]
+    if os.environ.get("APPDATA"):
+        usual.append(Path(os.environ["APPDATA"]) / "npm")
+    return shutil.which(name) or shutil.which(name, path=os.pathsep.join(map(str, usual)))
+
+
+def run(command, request, folder):
+    """Run the tool without opening a console window. On timeout, stop it and everything it started."""
+    alone = {"creationflags": subprocess.CREATE_NO_WINDOW} if WINDOWS else {"start_new_session": True}
+    process = subprocess.Popen(
+        command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        cwd=folder, text=True, encoding="utf-8", errors="replace", **alone,
+    )
+    try:
+        out, err = process.communicate(request, timeout=TIMEOUT)
+    except BaseException as error:
+        if WINDOWS:
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(process.pid)], capture_output=True, **alone)
+        else:
+            os.killpg(process.pid, signal.SIGKILL)
+        process.communicate()
+        if isinstance(error, subprocess.TimeoutExpired):
+            raise AIError("aiTimeout") from None
+        raise
+    return process.returncode, out, err
 
 
 def ask(request, web=True):
     """Send the request and return the lesson's content.js."""
     command = command_for(chosen(), web)
-    if not shutil.which(command[0]):
+    program = find(command[0])
+    if not program:
         raise AIError("noAI", name=command[0])
     # An empty folder, so the tool finds no project files or instructions
-    with tempfile.TemporaryDirectory() as folder:
-        try:
-            done = subprocess.run(
-                command, input=request, cwd=folder, capture_output=True, text=True, encoding="utf-8", timeout=TIMEOUT
-            )
-        except subprocess.TimeoutExpired:
-            raise AIError("aiTimeout") from None
-    if done.returncode:
-        raise AIError("aiFailed", (done.stderr.strip() or done.stdout.strip())[-600:])
-    content = extract(done.stdout)
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+        code, out, err = run([program, *command[1:]], request, folder)
+    if code:
+        raise AIError("aiFailed", (err.strip() or out.strip())[-600:])
+    content = extract(out)
     if not content:
-        raise AIError("noLesson", done.stdout.strip()[-600:])
+        raise AIError("noLesson", out.strip()[-600:])
     return content
 
 

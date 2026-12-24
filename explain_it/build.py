@@ -57,7 +57,7 @@ def main():
     parser.add_argument("--lang", default="pt-BR")
     args = parser.parse_args()
     out = args.content.with_name("index.html")
-    out.write_text(build(args.content.read_text(encoding="utf-8"), args.lang), encoding="utf-8")
+    out.write_text(build(args.content.read_text(encoding="utf-8"), args.lang), encoding="utf-8", newline="\n")
     print(out)
 
 

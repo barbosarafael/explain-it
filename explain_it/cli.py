@@ -65,11 +65,22 @@ def new_folder(question, size, lang, context):
     return folder
 
 
+def replace(source, target):
+    """Windows refuses while the browser is reading the file, which takes an instant: try again."""
+    for attempt in range(50):
+        try:
+            return os.replace(source, target)
+        except PermissionError:
+            if attempt == 49:
+                raise
+            time.sleep(0.1)
+
+
 def write(path, text):
     """Replace the file in one step, so a browser never sees half of it."""
     draft = path.with_name(path.name + ".tmp")
-    draft.write_text(text, encoding="utf-8")
-    os.replace(draft, path)
+    draft.write_text(text, encoding="utf-8", newline="\n")
+    replace(draft, path)
 
 
 def show(path):
@@ -128,7 +139,7 @@ def create(question, size="medium", lang="pt-BR", context="", open_it=False):
         "seconds": round(time.monotonic() - started), "fixes": attempt,
     }
     write(folder / "lesson.json", json.dumps(record, ensure_ascii=False, indent=2) + "\n")
-    os.replace(draft, page)
+    replace(draft, page)
     return page, None
 
 
@@ -149,6 +160,9 @@ def size_option(value):
 
 
 def main(argv=None):
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):  # accents come out right in any Windows terminal
+            stream.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(prog="explain", description="Turn a question into a visual lesson.")
     parser.add_argument("question", nargs="*", help='for example: explain "O que é cache?"')
     parser.add_argument("--size", type=size_option, default="medium", help="short, medium (default) or full")

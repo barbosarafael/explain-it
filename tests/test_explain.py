@@ -17,11 +17,12 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from explain_it import ai, box, check, cli, desktop, request  # noqa: E402
+from explain_it import WINDOWS, ai, box, check, cli, desktop, request, setup_windows, window_tk  # noqa: E402
 from explain_it.build import build, status_page  # noqa: E402
 
 GOOD = (ROOT / "tests/fixtures/cache.js").read_text(encoding="utf-8")
 FENCE = "```"
+LINUX_ONLY = unittest.skipIf(WINDOWS, "Linux desktops only")
 
 
 class Base(unittest.TestCase):
@@ -40,8 +41,13 @@ class Base(unittest.TestCase):
         folder = self.dir / "bin"
         folder.mkdir(exist_ok=True)
         path = folder / name
-        path.write_text(f"#!{sys.executable}\n{code}", encoding="utf-8")
-        path.chmod(path.stat().st_mode | stat.S_IXUSR)
+        if WINDOWS:
+            path.with_suffix(".py").write_text(code, encoding="utf-8")
+            path = path.with_suffix(".cmd")
+            path.write_text(f'@"{sys.executable}" -X utf8 "%~dp0{name}.py" %*\n', encoding="utf-8")
+        else:
+            path.write_text(f"#!{sys.executable}\n{code}", encoding="utf-8")
+            path.chmod(path.stat().st_mode | stat.S_IXUSR)
         if not os.environ["PATH"].startswith(str(folder)):
             os.environ["PATH"] = f"{folder}{os.pathsep}{os.environ['PATH']}"
         return path
@@ -115,9 +121,11 @@ class Command(Base):
             self.assertIn(words, err)
         os.environ["EXPLAIN_IT_AI"] = "no-such-ai"
         self.assertIn('"no-such-ai" não foi encontrada', self.explain("cache", "--no-open")[2])
-        os.environ["EXPLAIN_IT_AI"] = str(self.program("fake-ai", "import time; time.sleep(5)"))
-        with mock.patch.object(ai, "TIMEOUT", 0.2):
+        os.environ["EXPLAIN_IT_AI"] = str(self.program("fake-ai", "import time; time.sleep(30)"))
+        started = time.monotonic()
+        with mock.patch.object(ai, "TIMEOUT", 0.5):
             self.assertIn("demorou demais", self.explain("cache", "--no-open")[2])
+        self.assertLess(time.monotonic() - started, 15)  # nothing it started is left running
 
     def test_material_goes_in_as_data_and_turns_the_web_off(self):
         note = self.dir / "note.md"
@@ -128,6 +136,26 @@ class Command(Base):
         self.assertNotIn("WebSearch", " ".join(ai.command_for("claude", web=False)))
         self.assertIn("WebSearch", " ".join(ai.command_for("claude", web=True)))
         self.assertIsNone(cli.find_ready("O que mudou?", "medium"))  # material makes it another lesson
+
+    def test_ai_commands_with_paths(self):
+        path = self.program("my ai", "")
+        self.assertEqual(ai.command_for(str(path), True), [str(path)])
+        self.assertEqual(ai.command_for(["my-ai", "--quiet"], True), ["my-ai", "--quiet"])
+        self.assertEqual(ai.command_for("my-ai --quiet", True), ["my-ai", "--quiet"])
+
+    def test_a_file_in_use_is_replaced_when_free(self):
+        a, b, real, calls = self.dir / "a", self.dir / "b", os.replace, []
+        a.write_text("new")
+
+        def busy(source, target):
+            calls.append(1)
+            if len(calls) < 3:
+                raise PermissionError
+            return real(source, target)
+
+        with mock.patch.object(cli.os, "replace", busy):
+            cli.replace(a, b)
+        self.assertEqual((b.read_text(), len(calls)), ("new", 3))
 
     def test_awkward_questions(self):
         self.assertEqual(cli.slug("../../etc/passwd"), "etc-passwd")
@@ -178,11 +206,37 @@ class Checks(Base):
 
 
 class SmallWindow(Base):
+    def test_real_window(self):
+        if not box.has_tk():
+            self.skipTest("no tkinter or no screen")
+        words, wait = box.interface_text("pt-BR", "command"), window_tk.show
+
+        def person(text, *keys):
+            def show(root, focus):
+                def act():
+                    focus.focus_force()
+                    if text:
+                        focus.insert(0, text)
+                    for key in keys:
+                        root.event_generate(key)
+                root.after(400, act)
+                wait(root, focus)
+            return mock.patch.object(window_tk, "show", show)
+
+        with person("  O que é  cache? ", "<Return>"):
+            self.assertEqual(window_tk.ask_question(words), ("O que é cache?", "medium"))
+        with person("O que é cache?", "<Escape>"):
+            self.assertEqual(window_tk.ask_question(words), ())
+        with person("", "<Return>"):
+            self.assertEqual(window_tk.ask_ready(words), "open")
+        with person("", "<Escape>"):
+            self.assertEqual(window_tk.ask_ready(words), "")
+
     def answers(self, *replies):
         self.fake_ai(answer(GOOD))
-        patch = mock.patch.object(box, "SYSTEM_PYTHON", "/no-gtk-here")
-        patch.start()
-        self.addCleanup(patch.stop)
+        for patch in (mock.patch.object(box, "SYSTEM_PYTHON", "/no-gtk-here"), mock.patch.object(box, "has_tk", lambda: False)):
+            patch.start()
+            self.addCleanup(patch.stop)
         (self.dir / "replies.json").write_text(json.dumps(replies), encoding="utf-8")
         self.program("zenity", f"""
 import json, pathlib, sys
@@ -194,6 +248,7 @@ print(out)
 sys.exit(code)
 """)
 
+    @LINUX_ONLY
     def test_question_and_size(self):
         self.answers([0, "O que é cache?\x1fMédia (10 a 14 telas)"], [0, "O que é cache?\x1f "], [0, ""], [0, "O que é cache?\x1f"], [1, "Criar outra"], [0, "cache\x1f"], [0, "cache\x1f"], [1, ""])
         with contextlib.redirect_stderr(io.StringIO()):
@@ -207,18 +262,40 @@ sys.exit(code)
             box.run()  # exists, closed without choosing
             self.assertEqual((len(self.requests()), len(self.opened)), (3, 4))
 
+    def test_tkinter_answer_is_used(self):
+        self.fake_ai(answer(GOOD))
+        picks = iter(["", "open", "new"])
+        with mock.patch.object(box, "SYSTEM_PYTHON", "/no-gtk-here"), mock.patch.object(box, "has_tk", lambda: True), \
+                mock.patch.object(window_tk, "ask_question", lambda _: ("O que é cache?", "medium")), \
+                mock.patch.object(window_tk, "ask_ready", lambda _: next(picks)), contextlib.redirect_stderr(io.StringIO()):
+            seen = []
+            for _ in range(4):
+                self.assertEqual(box.run(), 0)
+                seen.append((len(self.requests()), len(self.opened)))
+        self.assertEqual(seen, [(1, 1), (1, 1), (1, 2), (2, 3)])  # made, gave up, opened, made another
+
+    @LINUX_ONLY
     def test_window_answer_is_used(self):
         self.answers()
         python = self.program("system-python", "import json, sys; json.load(sys.stdin); print(json.dumps({'question': 'O que é cache?', 'size': 'medium'}))")
         with mock.patch.object(box, "SYSTEM_PYTHON", str(python)), contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual((box.run(), len(self.requests()), len(self.opened)), (0, 1, 1))
 
+    @LINUX_ONLY
     def test_cancel_and_empty_do_nothing(self):
         self.answers([1, ""], [0, "   \x1f"])
         self.assertEqual((box.run(), box.run(), self.requests(), self.opened), (0, 0, [], []))
 
 
 class Desktop(Base):
+    def test_windows_command_file(self):
+        home = str(ROOT.parent)
+        with mock.patch.dict(os.environ, {"USERPROFILE": home}):
+            text = setup_windows.command_file(ROOT / "python.exe")
+        self.assertIn(f'set "PYTHONPATH=%USERPROFILE%{os.sep}{ROOT.name}"', text)
+        self.assertNotIn(home, text)
+
+    @LINUX_ONLY
     def test_shortcut_keeps_the_others(self):
         self.program("gsettings", f"""
 import json, pathlib, sys

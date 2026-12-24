@@ -1,0 +1,55 @@
+name: tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./install.sh
+      - run: .venv/bin/python -m unittest discover tests
+  windows:
+    runs-on: windows-latest
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install with the same file people double-click
+        shell: cmd
+        run: install.bat
+      - name: The Start menu entry has the shortcut and opens the window
+        shell: pwsh
+        run: |
+          $link = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\explain-it.lnk"
+          $s = (New-Object -ComObject WScript.Shell).CreateShortcut($link)
+          if ($s.Hotkey -ne 'Alt+Ctrl+E' -and $s.Hotkey -ne 'Ctrl+Alt+E') { throw "hotkey: $($s.Hotkey)" }
+          Start-Process $link
+          foreach ($i in 1..20) {
+            Start-Sleep 1
+            $w = Get-Process | Where-Object MainWindowTitle -eq 'explain-it'
+            if ($w) { break }
+          }
+          if (-not $w) { throw 'the window did not open' }
+          $w | Stop-Process
+      - name: The command makes a lesson
+        shell: pwsh
+        run: |
+          $ai = "$env:RUNNER_TEMP\fake ai.cmd"
+          "@echo ``````js`r`n@type `"$env:GITHUB_WORKSPACE\tests\fixtures\cache.js`"`r`n@echo ``````" | Set-Content $ai
+          $env:EXPLAIN_IT_AI = $ai
+          $page = & explain "O que é cache?" --no-open
+          if ($LASTEXITCODE -ne 0) { throw 'the command failed' }
+          if (-not (Test-Path $page)) { throw "no lesson at $page" }
+      - name: Tests
+        shell: pwsh
+        run: |
+          .venv\Scripts\python.exe -m unittest discover tests 2>&1 | Tee-Object -Variable out
+          if ($LASTEXITCODE -ne 0) {
+            $text = ($out | Select-Object -Last 45) -join '%0A'
+            Write-Output "::error::$text"
+            exit 1
+          }
