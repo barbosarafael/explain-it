@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>API ou MCP? Aula visual</title>
+<meta name="claude:search" content="Aula em frames animados, sem voz, sobre a diferença entre API e MCP. Cada frame tem um desenho e até duas frases curtas. Explica endpoint, métodos, header, body, status, host, client, server, tool, resource, prompt, tools/list e tools/call, com o exemplo de marcar um dentista na agenda uma pausa com pergunta, um pedido para completar e um quiz de 3 perguntas. Rosa claro, vinho para API e verde-petróleo para MCP.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--stage:light-dark(#fff6f2,#2a201c);--ink:light-dark(#1a1817,#ffeae3);--api:light-dark(#990f3d,#e0567f);--mcp:light-dark(#0d7680,#3fb3bd);--on:light-dark(#fff,#1c1512);--soft:light-dark(#f7cfc4,#46342d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.4 "Libre Franklin",Arial,sans-serif;overflow-x:clip}
+main{max-width:900px;height:100dvh;min-height:640px;margin:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+:focus-visible{outline:3px solid var(--mcp);outline-offset:2px}
+[hidden]{display:none!important}
+#part{margin:0;font-weight:700;font-size:16px}
+#stage{flex:1;min-height:0;background:var(--stage);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;touch-action:pan-y}
+#hd{display:flex;align-items:center;gap:12px;min-height:44px}
+#hd h1{flex:1;margin:0;font-size:clamp(26px,4.6vw,38px);font-weight:800;line-height:1.1}
+#re{width:44px;height:44px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none}#re svg{width:20px;fill:currentColor}
+#v{flex:1;min-height:0;width:100%;display:block}
+#tx{margin:0;font-size:clamp(19px,2.7vw,24px);line-height:1.35;font-weight:700;text-align:center;text-wrap:balance;min-height:2.7em}
+svg text{font-family:"Libre Franklin",Arial,sans-serif;font-weight:700;text-anchor:middle;fill:var(--ink)}
+svg text.m{font-family:ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace}
+.e{animation:in .45s var(--d) backwards cubic-bezier(.2,.8,.3,1);transform-box:fill-box;transform-origin:center}
+.go{opacity:0;animation:mv 1.3s var(--d) ease-in-out}
+@keyframes in{from{opacity:0;transform:scale(.8)}}
+@keyframes mv{0%{opacity:0;transform:translate(var(--a))}12%,88%{opacity:1}100%{opacity:0;transform:translate(var(--b))}}
+#ui{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;text-align:center}
+#ui h2{font-size:clamp(24px,4.4vw,36px);font-weight:800;line-height:1.15;margin:0;text-wrap:balance}
+#qs{width:100%;max-width:500px;max-height:36vh}
+.op{display:grid;gap:10px;width:100%;max-width:470px}
+.op button{min-height:62px;padding:8px 18px;border-radius:14px;background:var(--soft);border:4px solid transparent;font-weight:800;font-size:20px;display:flex;align-items:center;gap:16px;text-align:start}
+.op.ln{grid-template-columns:repeat(3,minmax(0,1fr))}.op.ln button{padding:8px 10px;gap:4px;justify-content:center}.op.ln span{text-align:center;flex:none}@media(max-width:560px){.op.ln button{flex-direction:column;gap:0;min-height:76px;font-size:18px}.op.ln em:empty{display:none}#fb{min-height:4.2em}}.op span{flex:1}.op code{font:700 20px ui-monospace,Menlo,Consolas,monospace}
+.op button:disabled{cursor:default}.op .ok{background:var(--ink);color:var(--bg)}.op .no{border:4px dashed var(--ink);background:transparent}.op .dim{opacity:.45}
+.op em{font-style:normal;width:24px;flex:none;text-align:center;font-size:24px;line-height:1}#fb code{line-height:1}
+#fb{margin:0;min-height:2.8em;font-weight:700;font-size:18px;max-width:560px;text-wrap:balance}
+.bt{min-height:48px;font-size:17px;font-weight:800;padding:0 22px;border-radius:24px;background:var(--api);color:var(--on)}
+.score{font-size:clamp(64px,14vw,110px);font-weight:800;line-height:1}
+#ui>*{flex:none}
+@media(max-height:710px) and (max-width:560px){main{min-height:600px;gap:8px;padding-block:8px}#stage{padding:12px}#ui{gap:8px}#ui h2{font-size:21px}#qs{max-height:15vh}.op{gap:6px}.op button{min-height:48px;font-size:18px;padding-block:4px}.op.ln button{min-height:64px}#ui:has(.ln) #qs{max-height:27vh}#fb{font-size:16px}.bt{min-height:44px}nav button{min-height:48px}}
+nav{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+/* Wide screens: drawing on the left, options on the right, reserved room for the feedback below */
+@media(min-width:561px){
+main{min-height:500px}
+#ui.q{display:grid;grid-template:"t t" auto "d o" auto "f r" auto/minmax(0,1.1fr) minmax(0,1fr);gap:18px 28px;align-content:center;align-items:center}
+#ui.q h2{grid-area:t}#qs{grid-area:d;max-width:none;max-height:48vh}.op{grid-area:o;max-width:none}.op.ln{grid-template-columns:none}.op.ln span{text-align:start;flex:1}.op.ln button{padding:8px 18px;gap:16px}
+#fb{grid-area:f;text-align:start;max-width:none;min-height:4.2em;display:flow-root;align-content:center}#rv{grid-area:r;justify-self:end}
+}
+@media(min-width:561px) and (max-height:700px){
+main{padding-block:10px;gap:8px}#stage{padding:12px 16px;gap:6px}#tx{font-size:20px}#hd h1{font-size:28px}
+#ui.q{gap:20px 28px}#ui.q h2{font-size:28px}.op button{min-height:56px}#fb{min-height:2.9em}
+}
+@media(min-width:561px) and (max-width:820px){#fb{min-height:4.3em}}
+nav button{min-height:clamp(46px,8vh,56px);border-radius:14px;font-weight:800;font-size:18px;background:var(--soft);transition:background .3s,color .3s}
+#nx.rdy{background:var(--ink);color:var(--bg)}
+nav button:disabled{opacity:.4;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<p id="part">API</p>
+<section id="stage">
+<div id="hd"><h1 id="tt">API</h1><button id="re" aria-label="Repetir a animação"><svg viewBox="0 0 20 20"><path d="M10 3V0L5 4.500 10 9V6a5 5 0 1 1-5 5H2a8 8 0 1 0 8-8z"/></svg></button></div>
+<svg id="v" viewBox="0 0 700 560" role="img"></svg>
+<p id="tx" aria-live="polite"></p>
+<div id="ui" hidden></div>
+</section>
+<nav aria-label="Navegação"><button id="pv" disabled>Voltar</button><button id="nx">Avançar</button></nav>
+</main><script>{
+const $=i=>document.getElementById(i);
+const A='var(--api)',C='var(--mcp)',K='var(--ink)',W='var(--stage)',O='var(--on)',F='var(--soft)';
+// Icons, centred on 0,0 and about 96 units wide
+const I={
+app:'<rect x="-30" y="-46" width="60" height="92" rx="10" fill="var(--ink)"/><rect x="-23" y="-36" width="46" height="66" rx="3" fill="var(--stage)"/><rect x="-16" y="-28" width="32" height="20" fill="var(--api)"/><rect x="-16" y="-2" width="32" height="7" fill="var(--soft)"/><rect x="-16" y="11" width="22" height="7" fill="var(--soft)"/><circle cy="38" r="4" fill="var(--stage)"/>',
+srv:[-46,-14,18].map(y=>`<rect x="-46" y="${y}" width="92" height="28" rx="6" fill="var(--mcp)"/><circle cx="-30" cy="${y+14}" r="5" fill="var(--on)"/><rect x="0" y="${y+11}" width="34" height="6" rx="3" fill="var(--on)"/>`).join(''),
+cal:'<rect x="-44" y="-38" width="88" height="82" rx="9" fill="var(--ink)"/><rect x="-36" y="-14" width="72" height="50" rx="3" fill="var(--stage)"/><rect x="-26" y="-48" width="9" height="20" rx="4" fill="var(--ink)"/><rect x="17" y="-48" width="9" height="20" rx="4" fill="var(--ink)"/>'+[-27,-7,13].map(x=>[-7,14].map(y=>`<rect x="${x}" y="${y}" width="14" height="14" rx="2" fill="var(${x==13&&y==14?'--api':'--soft'})"/>`).join('')).join(''),
+mail:'<rect x="-48" y="-33" width="96" height="68" rx="8" fill="var(--ink)"/><path d="M-39-22L0 9 39-22" fill="none" stroke="var(--stage)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>',
+map:'<path d="M0 48C-26 14-36 2-36-14a36 34 0 0 1 72 0C36 2 26 14 0 48z" fill="var(--ink)"/><circle cy="-13" r="14" fill="var(--stage)"/>',
+ia:'<rect x="-46" y="-34" width="92" height="76" rx="22" fill="var(--mcp)"/><path d="M0-34v-12" stroke="var(--mcp)" stroke-width="7"/><circle cy="-48" r="7" fill="var(--mcp)"/><circle cx="-18" cy="-2" r="9" fill="var(--on)"/><circle cx="18" cy="-2" r="9" fill="var(--on)"/><path d="M-16 21q16 11 32 0" fill="none" stroke="var(--on)" stroke-width="6" stroke-linecap="round"/>',
+you:'<circle cy="-24" r="22" fill="var(--ink)"/><path d="M-42 46c0-34 16-44 42-44s42 10 42 44z" fill="var(--ink)"/>',
+dev:'<circle cy="-26" r="21" fill="var(--ink)"/><path d="M-42 46c0-36 16-46 42-46s42 10 42 46z" fill="var(--ink)"/><path d="M-11 19l-10 9 10 9M11 19l10 9-10 9" fill="none" stroke="var(--stage)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
+key:'<circle cx="-22" r="19" fill="none" stroke="var(--api)" stroke-width="12"/><path d="M-2 0H46M40 0v20M22 0v16" stroke="var(--api)" stroke-width="12" stroke-linecap="round"/>',
+api:'<rect x="-46" y="-46" width="92" height="92" rx="14" fill="var(--api)"/><text y="13" font-size="36" style="fill:var(--on)">API</text>',
+mcp:'<rect x="-54" y="-46" width="108" height="92" rx="14" fill="var(--mcp)"/><text y="13" font-size="36" style="fill:var(--on)">MCP</text>',
+bolt:'<path d="M10-50L-32 8H-4L-12 50 32-12H4z" fill="var(--mcp)"/>',
+book:'<path d="M0-30C-16-42-34-42-48-36V34C-34 28-16 28 0 40 16 28 34 28 48 34V-36C34-42 16-42 0-30z" fill="var(--mcp)"/><path d="M0-30V40" stroke="var(--stage)" stroke-width="6"/>',
+note:'<rect x="-38" y="-48" width="76" height="96" rx="9" fill="var(--ink)"/><path d="M-22-22H22M-22 0H22M-22 22H4" stroke="var(--stage)" stroke-width="7" stroke-linecap="round"/>',
+eye:'<path d="M-44 0Q0-50 44 0Q0 50-44 0z" fill="none" stroke="var(--ink)" stroke-width="10"/><circle r="14" fill="var(--ink)"/>',
+trash:'<path d="M-34-26H34M-13-26v-12h26v12M-25-26l5 66h40l5-66" fill="none" stroke="var(--ink)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>'};
+const at=(x,y,s,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})">${s}</g>`;
+const tx=(x,y,s,z=30,f=K,an='middle')=>`<text x="${x}" y="${y}" font-size="${z}" style="fill:${f};text-anchor:${an}">${s}</text>`;
+const mo=(x,y,s,z=30,f=W,an='start')=>`<text class="m" x="${x}" y="${y}" font-size="${z}" style="fill:${f};text-anchor:${an}">${s}</text>`;
+const no=(k,x,y,l,z=1,q=30)=>at(x,y,I[k],z)+tx(x,y+50*z+34,l,q);
+const bx=(x,y,w,h,f,r=16,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${o}/>`;
+const pill=(x,y,w,s,f=K,t=W,z=32)=>bx(x-w/2,y-30,w,60,f,14)+tx(x,y+z*.36,s,z,t);
+const ln=(a,b,d,e,f=K)=>`<path d="M${a} ${b}L${d} ${e}" stroke="${f}" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+const ar=(a,b,d,e,f=K)=>{const g=Math.atan2(e-b,d-a),p=q=>`${d-20*Math.cos(g+q)} ${e-20*Math.sin(g+q)}`;return ln(a,b,d,e,f)+`<path d="M${p(.6)}L${d} ${e}L${p(-.6)}" fill="none" stroke="${f}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`};
+const plus=(x,y,k,f,g)=>at(x,y,`<circle r="42" fill="${f}"/><path d="M0-20V20M-20 0H20" stroke="${g}" stroke-width="10" stroke-linecap="round"/>`,k);
+// Timing: e(second, drawing) appears and stays; m(second, from, to, drawing) travels and disappears
+let out='',endAt=0;
+const s0=s=>{out+=s};
+const e=(d,s)=>{endAt=Math.max(endAt,d+.5);out+=`<g class="e" style="--d:${d}s">${s}</g>`};
+const m=(d,a,b,s)=>{endAt=Math.max(endAt,d+1.3);out+=`<g class="go" style="--d:${d}s;--a:${a[0]}px,${a[1]}px;--b:${b[0]}px,${b[1]}px">${s}</g>`};
+// Central piece of the API part: the request, with 4 slots
+const SL={met:[36,40,166,62],end:[214,40,450,62],hea:[36,114,628,62],bod:[36,188,628,62]};
+const base=(y=0)=>at(0,y,bx(16,20,668,250,K,20)+Object.values(SL).map(([x,Y,w,h])=>bx(x,Y,w,h,'none',10,`stroke="${W}" stroke-opacity=".35" stroke-width="3" stroke-dasharray="8 9"`)).join(''));
+const fill=(k,s,on,y=0)=>{const[x,Y,w,h]=SL[k];return at(0,y,bx(x,Y,w,h,on?A:K,10)+mo(k=='met'?x+w/2:x+18,Y+42,s,k=='met'?34:k=='end'?32:k=='hea'?30:27,on?O:W,k=='met'?'middle':'start'))};
+const HE='Authorization: Bearer a1b2c3',BO='{ "evento": "Dentista, sexta 10h" }';
+const evt=(x,y,h)=>bx(x-112,y-55,224,110,F,14)+tx(x,y-6,'Dentista',38)+tx(x,y+36,h,31);
+// Central piece of the MCP part: host, server, API and calendar
+const cHost=y=>bx(16,y,290,240,F,22)+tx(161,y+50,'Host',38,C)+at(92,y+145,I.ia,1.1)+bx(160,y+110,130,70,K,12)+tx(225,y+156,'Client',34,W);
+const cSrv=(y,s)=>bx(394,y,290,240,C,22)+tx(539,y+50,'Server',38,O)+bx(410,y+72,258,148,W,12)+s;
+const cApi=y=>ar(539,y+250,539,y+290,A)+at(539,y+356,I.api,1.2);
+const cCal=y=>ar(470,y+356,245,y+356,A)+at(165,y+356,I.cal,1.2);
+// Message exchange between client and server
+const seq=()=>bx(16,16,210,80,K,16)+tx(121,68,'Client',36,W)+bx(474,16,210,80,C,16)+tx(579,68,'Server',36,O);
+const tri=()=>[100,270,440].map((y,i)=>at(85,y,I.ia,1.05)+at(615,y,I[['cal','mail','map'][i]],1.05)).join('')+tx(90,32,'Apps de IA',30)+tx(615,32,'Sistemas',30);
+const P1='Parte técnica: API',P2='Parte técnica: MCP',P3='Exemplo prático';
+// [part, title, text (up to 2 short sentences), drawing]
+const FR=[
+[P1,'API','A API é a porta de entrada de um sistema. O programa manda um pedido e recebe uma resposta.',()=>{s0(no('app',90,250,'Programa',1.5)+no('cal',610,250,'Agenda',1.5));e(.3,at(350,240,bx(-95,-190,190,370,A,14)+bx(-75,-120,150,300,K,6)+tx(0,-138,'API',46,O)+`<path d="M-75-120L-36-94V206L-75 180z" fill="${F}"/>`));m(1.2,[90,250],[610,250],pill(0,0,160,'pedido',A,O));e(2.3,ar(130,490,300,490,A)+tx(215,535,'pedido'));m(2.9,[610,250],[90,250],pill(0,0,180,'resposta'));e(4,ar(570,490,400,490)+tx(485,535,'resposta'))}],
+[P1,'Endpoint: o endereço','Todo pedido vai para um endereço, o endpoint. Aqui, /eventos leva aos eventos da agenda.',()=>{s0(base());e(.6,fill('end','/eventos',1));e(1.4,ar(521,284,521,322,A)+bx(358,335,326,210,F,20)+mo(521,382,'/eventos',34,K,'middle')+at(521,449,I.cal,.95)+tx(521,528,'eventos'));e(2.4,`<g opacity=".5">${bx(16,335,326,210,F,20)+mo(179,382,'/contatos',34,K,'middle')+at(179,449,I.you,.9)+tx(179,528,'outro endereço',30)}</g>`)}],
+[P1,'Método: a ação','O método diz o que fazer. No mesmo endereço, GET busca e POST cria.',()=>{s0(base()+fill('end','/eventos',0));e(.5,bx(16,300,326,245,F,20)+mo(179,358,'GET',46,K,'middle')+at(105,440,I.cal,1.05)+ar(170,440,226,440)+at(282,440,I.eye,.85)+tx(179,528,'busca',32));m(.9,[119,71],[119,330],mo(0,0,'GET',34,W,'middle'));e(2.2,bx(358,300,326,245,A,20)+mo(521,358,'POST',46,O,'middle')+at(435,440,`<path d="M0-32V32M-32 0H32" stroke="${O}" stroke-width="14" stroke-linecap="round"/>`)+ar(485,440,535,440,O)+bx(555,384,112,112,W,14)+at(611,440,I.cal,.95)+tx(480,528,'cria',32,O));e(3,fill('met','POST',1))}],
+[P1,'PATCH e DELETE','PATCH altera um evento que já existe. DELETE apaga o evento.',()=>{s0(evt(128,140,'sexta, 9:00')+ln(30,285,670,285,F)+evt(128,430,'sexta, 10:00'));e(.6,pill(350,95,170,'PATCH',A,O,36)+ar(262,155,438,155,A)+tx(350,208,'altera',34));e(1.4,bx(460,85,224,110,F,14)+tx(572,134,'Dentista',38)+bx(474,144,196,42,K,8)+tx(572,176,'sexta, 10:00',30,W));e(2.6,pill(350,385,180,'DELETE',A,O,36)+ar(262,445,438,445,A)+tx(350,498,'apaga',34));e(3.4,bx(460,375,224,110,'none',14,`stroke="${K}" stroke-width="4" stroke-dasharray="9 10"`)+at(572,430,I.trash,.85))}],
+[P1,'Header: quem está pedindo','O header leva informações sobre o pedido. Aqui, leva a chave que prova quem você é.',()=>{s0(base()+fill('met','POST',0)+fill('end','/eventos',0));e(.6,fill('hea',HE,1));e(1.6,ar(350,284,350,330,A)+bx(16,345,668,200,F,20)+at(170,445,I.key,1.9)+tx(470,430,'chave de acesso',38)+tx(470,480,'prova quem pede',32))}],
+[P1,'Body: os dados','O body leva os dados do evento. Eles vão em JSON, um formato de texto que os sistemas entendem.',()=>{s0(base()+fill('met','POST',0)+fill('end','/eventos',0)+fill('hea',HE,0));e(.6,fill('bod',BO,1));e(1.6,ar(350,284,350,330,A)+bx(16,345,668,200,F,20)+at(150,445,I.cal,1.5)+tx(460,435,'Dentista',46)+tx(460,490,'sexta, 10h',38))}],
+[P1,'Status: o resultado','A resposta traz um número, o status. Com a chave, 201: criado; sem ela, 401: não autorizado.',()=>{[[140,1],[410,0]].forEach(([y,g],n)=>{const t=.4+n*2.2;e(t,bx(16,y-85,290,170,K,18)+mo(161,y-22,'POST /eventos',32,W,'middle')+(g?at(161,y+36,I.key.replaceAll('--api','--stage'),.8):tx(161,y+48,'sem chave',32,W)));e(t+.6,ar(318,y,362,y,A)+at(420,y,I.api,1.05));e(t+1.3,ar(478,y,516,y,A)+(g?bx(528,y-85,158,170,K,18)+at(607,y-38,`<path d="M-24 2l16 16 32-38" fill="none" stroke="${W}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>`)+mo(607,y+34,'201',50,W,'middle')+tx(607,y+68,'criado',28,W):bx(530,y-83,154,166,'none',18,`stroke="${K}" stroke-width="5" stroke-dasharray="10 10"`)+at(607,y-38,`<path d="M-17-17L17 17M17-17L-17 17" stroke="${K}" stroke-width="11" stroke-linecap="round"/>`)+mo(607,y+34,'401',50,K,'middle')+tx(607,y+68,'barrado',28)))})}],
+[P2,'O problema: cada API é de um jeito','Cada API tem endereços e regras próprias. Sem um padrão, cada app de IA precisa de uma ligação para cada sistema.',()=>{s0(tri());let n=0;for(const a of[100,270,440])for(const b of[100,270,440])e(.5+.3*n++,ln(150,a,545,b,A));e(3.4,pill(350,528,250,'9 ligações',A,O))}],
+[P2,'MCP: um padrão só','MCP é um padrão aberto para ligar apps de IA a sistemas. Cada lado se adapta uma única vez.',()=>{s0(tri());e(.5,bx(275,55,150,430,C,20)+tx(350,288,'MCP',54,O));[100,270,440].forEach((y,i)=>{e(1.2+i*.3,ln(150,y,262,y,C));e(2.1+i*.3,ln(438,y,545,y,C))});e(3.2,pill(350,528,250,'6 ligações',C,O))}],
+[P2,'Host e client','O host é o app de IA que você usa. Dentro dele, cada client cuida de uma conexão.',()=>{e(.4,bx(16,30,450,500,F,22)+tx(241,90,'Host',46,C)+at(125,285,I.ia,1.4)+tx(125,395,'app de IA',30));[[190,'cal'],[400,'mail']].forEach(([y,k],i)=>{e(1.4+i*.8,bx(262,y-42,180,84,K,14)+tx(352,y+13,'Client',38,W));e(1.8+i*.8,ar(452,y,545,y,C)+at(618,y,I[k],1.15))})}],
+[P2,'Server: a ponte','O server mostra à IA o que o sistema sabe fazer. Por trás, ele costuma chamar a API.',()=>{const y=50;s0(cHost(y));e(.5,ar(314,y+130,384,y+130,C)+cSrv(y,tx(539,y+135,'criar evento',34)+tx(539,y+185,'ver a semana',34)));e(1.6,cApi(y));e(2.3,cCal(y))}],
+[P2,'Tool e resource','Uma tool é uma ação que a IA pode executar. Um resource é um conteúdo que ela pode ler.',()=>{s0(bx(16,10,668,66,C,18)+tx(350,56,'Server',40,O));e(.5,bx(16,92,326,455,F,20)+at(85,160,I.bolt,.95)+tx(130,177,'Tool',48,K,'start')+bx(32,235,294,66,K,12)+mo(179,279,'criar_evento',34,W,'middle'));e(1.3,plus(115,405,1,C,O)+at(240,405,I.cal,1.15)+tx(179,515,'faz algo'));e(2.4,bx(358,92,326,455,F,20)+at(422,160,I.book,.8)+tx(474,174,'Resource',42,K,'start')+bx(374,235,294,66,K,12)+mo(521,279,'agenda://semana',30,W,'middle'));e(3.2,['seg  9:00','qua 18:00','sex 10:00'].map((s,i)=>bx(390,318+i*52,262,44,W,8)+mo(521,350+i*52,s,29,K,'middle')).join('')+tx(521,515,'só leitura'))}],
+[P2,'Prompt','No MCP, um prompt é um modelo pronto de instrução. Você escolhe um, e a IA já sabe o que fazer.',()=>{s0(no('you',90,75,'você',1));e(.5,ar(160,75,215,75)+bx(230,30,454,90,K,16)+mo(457,87,'/planejar_semana',38,W,'middle'));e(1.5,ar(457,132,457,176,C)+bx(16,190,668,150,F,20)+at(85,265,I.note,1)+tx(150,250,'“Leia minha agenda e ache',36,K,'start')+tx(150,302,'3 horários livres”',36,K,'start'));e(2.6,ar(350,352,350,394,C)+at(350,470,I.ia,1.25))}],
+[P2,'tools/list: o que você oferece?','O client pergunta quais tools existem com tools/list. A resposta diz o que cada uma faz e quais dados ela pede.',()=>{s0(seq());m(.4,[121,150],[579,150],pill(0,0,200,'tools/list',K));e(1.5,ar(60,170,640,170,K)+mo(350,150,'tools/list',34,K,'middle'));e(2.3,ar(640,240,60,240,C)+tx(350,220,'lista de tools',32));['criar_evento|pede: título, dia e hora','apagar_evento|pede: qual evento'].forEach((s,i)=>{const[a,b]=s.split('|'),y=270+i*140;e(3+i*.5,bx(16,y,668,126,F,18)+at(75,y+63,I.bolt,.85)+mo(130,y+54,a,36,K)+tx(130,y+98,b,31,K,'start'))})}],
+[P2,'tools/call: faça isto','A IA escolhe a tool e preenche os dados. O client envia tudo com tools/call, em formato JSON-RPC.',()=>{s0(seq());m(.4,[121,150],[579,150],pill(0,0,200,'tools/call',K));e(1.5,ar(60,170,640,170,K)+mo(350,150,'tools/call',34,K,'middle'));e(2.2,bx(16,200,668,345,K,20));[['{ "jsonrpc": "2.0",',0],['"method": "tools/call",',1],['"params": {',1],['"name": "criar_evento",',2],['"arguments": {"titulo":"Dentista",',2],['"dia":"sexta", "hora":"10h"}',3],['} }',1]].forEach(([s,n],i)=>e(2.4+i*.35,(i==1||i==3?bx(30+n*28,208+i*47,s.length*16.3+24,42,C,8):'')+mo(42+n*28,239+i*47,s,27,i==1||i==3?O:W)))}],
+[P3,'Só com API','O programador escreve o pedido inteiro no código. Método, endpoint, header e body já ficam definidos.',()=>{s0(tx(350,36,'Marcar dentista, sexta às 10h',36)+base(35));[['met','POST'],['end','/eventos'],['hea',HE],['bod',BO]].forEach(([k,s],i)=>e(.8+i*.6,fill(k,s,1,35)));e(.4,no('dev',110,405,'Programador',1.4));e(3.4,ar(190,405,265,405,A)+at(335,405,I.api,1.3));e(4.1,ar(405,405,480,405,A)+no('cal',565,405,'Agenda',1.4));e(4.7,pill(335,520,210,'201 criado'))}],
+[P3,'Com MCP','Você pede em português, e a IA escolhe a tool. O server recebe e chama a mesma API.',()=>{const y=100;s0(bx(16,4,668,70,K,20)+tx(350,51,'“Marque o dentista na sexta, às 10h”',35,W));e(.7,cHost(y));e(1.7,ar(314,y+130,384,y+130,C)+cSrv(y,at(539,y+112,I.bolt,.6)+mo(539,y+190,'criar_evento',33,K,'middle')));e(2.8,cApi(y));e(3.6,ar(470,y+356,425,y+356,A)+at(355,y+356,I.cal,1.1)+bx(24,y+301,240,110,F,14)+tx(144,y+350,'Dentista',38)+tx(144,y+392,'sexta às 10h',31))}],
+[P3,'MCP não substitui a API','O programador vai direto à API. A IA chega à mesma API passando pelo MCP.',()=>{s0(at(420,270,I.api,1.35)+ar(492,270,540,270,A)+no('cal',615,270,'Agenda',1.3));e(.6,no('dev',112,100,'Programador',1.25)+ar(185,125,345,225,A));e(1.8,no('ia',90,420,'IA',1.25));e(2.5,ar(160,420,190,420,C)+at(265,420,I.mcp,1.15));e(3.2,ar(332,385,372,345,C))}],
+[P3,'Lado a lado','Na API, o programador define o pedido no código. No MCP, a IA escolhe a tool na hora.',()=>{e(.4,bx(16,10,326,400,A,24)+tx(179,78,'API',58,O)+bx(54,100,250,180,W,20)+at(179,190,I.dev,1.45)+tx(179,332,'programador',36,O)+tx(179,378,'escreve o pedido',33,O));e(1.6,bx(358,10,326,400,C,24)+tx(521,78,'MCP',58,O)+bx(396,100,250,180,W,20)+at(521,194,I.ia,1.45)+tx(521,332,'IA',36,O)+tx(521,378,'escolhe a tool',33,O));e(2.8,bx(16,430,668,115,F,22)+at(110,488,I.cal,.95)+tx(400,502,'o mesmo evento',46))}]];
+// Questions. Option: [label, why it is wrong or right, index in FR of the frame to review]
+// Drawings belong to the question and options are text only, so nothing hints at the answer
+const unknown=(x,y,r=44)=>at(x,y,`<circle r="${r}" fill="none" stroke="${K}" stroke-width="5" stroke-dasharray="9 9"/>`)+tx(x,y+18,'?',52);
+const CHECKPOINT={part:'Pausa: sua vez',q:'Qual pedido cria um evento novo?',r:1,h:190,
+ d:()=>no('app',90,75,'Programa',1.2)+ar(165,85,245,85)+unknown(305,85)+ar(365,85,445,85)+evt(570,85,'sexta, 10h'),
+ o:[['<code>GET /eventos</code>','GET só busca os eventos que já existem.',2],
+ ['<code>POST /eventos</code>','POST cria um evento novo.'],
+ ['<code>PATCH /eventos/7</code>','PATCH altera um evento que já existe.',3]]};
+const COMPLETE={part:'Exemplo prático: sua vez',q:'O dentista mudou para as 11h. Complete o pedido.',r:2,h:420,inline:1,
+ d:ok=>base()+(ok?fill('met','PATCH',1):bx(36,40,166,62,W,10)+tx(119,86,'?',44))+fill('end','/eventos/7',0)+fill('hea',HE,0)+fill('bod','{ "hora": "11h" }',0)+evt(130,350,'sexta, 10h')+ar(262,365,438,365,A)+tx(350,340,'evento 7',32)+evt(570,350,'sexta, 11h'),
+ o:[['<code>GET</code>','GET só busca. O evento continuaria às 10h.',2],
+ ['<code>POST</code>','POST criaria um segundo dentista na agenda.',2],
+ ['<code>PATCH</code>','PATCH altera o evento 7, que já existe.']]};
+const packageIcon='<path d="M-46-22L0-44 46-22V28L0 50-46 28z" fill="var(--ink)"/><path d="M-46-22L0 0 46-22M0 0V50" fill="none" stroke="var(--stage)" stroke-width="6" stroke-linejoin="round"/>';
+const browserIcon='<rect x="-56" y="-44" width="112" height="88" rx="10" fill="var(--ink)"/><rect x="-48" y="-22" width="96" height="58" rx="4" fill="var(--stage)"/><circle cx="-42" cy="-33" r="4" fill="var(--stage)"/><circle cx="-28" cy="-33" r="4" fill="var(--stage)"/><circle cx="0" cy="7" r="15" fill="var(--ink)"/>';
+const QZ=[
+{q:'Você pede isso a um app de IA com MCP. Quem escolhe a tool?',r:2,h:150,
+ d:()=>at(70,75,I.you,1.15)+bx(150,18,400,114,F,22)+tx(350,66,'“Onde está minha',34)+tx(350,108,'encomenda?”',34)+at(635,75,packageIcon,1),
+ o:[['O programador','Ele define o pedido quando usa a API direto no código.',18],
+ ['O server','O server mostra as tools, mas não decide qual usar.',13],
+ ['A IA','Ela lê a lista de tools e escolhe a certa.']]},
+{q:'Um site sem IA faz sempre este mesmo pedido. O que ele usa?',r:1,h:190,
+ d:()=>no('app',75,75,'Site',1.2).replace(I.app,browserIcon)+ar(155,75,200,75)+bx(214,35,290,80,K,14)+mo(359,86,'GET /previsao',32,W,'middle')+ar(518,75,563,75)+at(625,75,'<circle cx="16" cy="-14" r="24" fill="var(--soft)"/><path d="M-32 30a20 20 0 0 1 2-40 26 26 0 0 1 48 6 17 17 0 0 1 2 34z" fill="var(--ink)"/>',1.1)+tx(625,159,'Previsão',30),
+ o:[['Só o MCP','O MCP liga apps de IA a sistemas, e esse site não usa IA.',8],
+ ['Só a API','O pedido é fixo no código, então a API basta.'],
+ ['O MCP e a API','Não há IA para escolher nada: o pedido já está pronto.',15]]},
+{q:'Qual é a relação entre MCP e API?',r:0,h:150,
+ d:()=>at(180,75,I.mcp,1.25)+ln(262,75,292,75)+unknown(350,75)+ln(408,75,438,75)+at(515,75,I.api,1.25),
+ o:[['O MCP pode usar a API','O server do MCP costuma chamar a API do sistema.'],
+ ['O MCP substitui a API','A API continua lá, fazendo o trabalho por trás.',17],
+ ['O MCP é igual à API','Uma é a porta de um sistema; o outro liga a IA a vários.',8]]}];
+QZ.forEach((z,k)=>z.part=`Quiz: pergunta ${k+1} de 3`);
+// Lesson order: API, checkpoint, MCP, example with a request to complete, quiz
+const SEQ=[...FR.slice(0,7),CHECKPOINT,...FR.slice(7,16),COMPLETE,...FR.slice(16),...QZ];
+const Q1=SEQ.length-QZ.length,END=SEQ.length,indexOfFrame=n=>SEQ.indexOf(FR[n]);
+let i=0,back=null,tm;
+const reset=z=>{z.t=[];z.ord=z.ord||[0,1,2]};[CHECKPOINT,COMPLETE,...QZ].forEach(reset);
+const isRight=z=>z.t.includes(z.r),isDone=z=>isRight(z)||z.t.length>1,firstTry=z=>z.t[0]===z.r;
+function frame(n){i=n;clearTimeout(tm);const x=SEQ[n],f=Array.isArray(x);$('hd').hidden=$('tx').hidden=!f;$('v').style.display=f?'':'none';$('ui').hidden=f;
+ $('pv').disabled=n<=0;$('nx').classList.remove('rdy');
+ $('nx').textContent=back!==null?'Voltar à pergunta':n==Q1-1?'Ir para o quiz':n==END-1?'Ver resultado':n==END?'Ver a aula de novo':'Avançar';
+ if(f){const[p,t,c,d]=x;out='';endAt=0;d();$('part').textContent=p;$('tt').textContent=t;$('tx').textContent=c;$('v').innerHTML=out;$('v').setAttribute('aria-label',t+'. '+c);tm=setTimeout(()=>$('nx').classList.add('rdy'),endAt*1000)}
+ else if(x)quiz(x);else end()}
+function quiz(z){const ui=$('ui');ui.className='q';$('part').textContent=z.part;
+ ui.innerHTML=`<h2>${z.q}</h2><svg id="qs" viewBox="0 0 700 ${z.h}" aria-hidden="true"></svg><div class="op${z.inline?' ln':''}">${z.ord.map(j=>`<button data-j="${j}"><span>${z.o[j][0]}</span><em></em></button>`).join('')}</div><p id="fb" aria-live="polite"></p><button class="bt" id="rv" style="visibility:hidden">Rever esse frame</button>`;
+ const b=[...ui.querySelectorAll('.op button')];
+ // 1st miss: only the reason. The answer shows when the learner gets it right or misses twice
+ const paint=()=>{const u=z.t.at(-1),f=isDone(z),ok=isRight(z);$('qs').innerHTML=z.d(f);if(u===undefined)return;
+  b.forEach(x=>{const j=+x.dataset.j,er=z.t.includes(j)&&j!=z.r,c=f&&j==z.r;x.disabled=f||er;x.className=c?'ok':er?'no':f?'dim':'';x.querySelector('em').textContent=c?'✓':er?'✕':''});
+  $('fb').innerHTML=ok?`Isso! ${z.o[u][1]}`:f?`${z.o[u][1]} A certa é: ${z.o[z.r][0]}.`:`Ainda não. ${z.o[u][1]} Tente de novo.`;
+  $('rv').style.visibility=ok?'hidden':'';$('nx').classList.toggle('rdy',f)};
+ $('rv').onclick=()=>{back=i;frame(indexOfFrame(z.o[z.t.at(-1)][2]))};
+ b.forEach(x=>x.onclick=()=>{z.t.push(+x.dataset.j);paint()});paint()}
+function end(){$('ui').className='';const k=QZ.filter(firstTry).length;$('part').textContent='Resultado';$('nx').classList.add('rdy');
+ $('ui').innerHTML=`<div class="score">${k} de 3</div><h2>${k==3?'Você pegou a diferença.':'certas na primeira tentativa'}</h2>${k<3?'<button class="bt" id="rf">Refazer as que faltam</button>':''}`;
+ // On retry the options change order, so the idea counts and not the position
+ if(k<3)$('rf').onclick=()=>{QZ.filter(z=>!firstTry(z)).forEach(z=>{reset(z);z.ord=[...z.ord.slice(1),z.ord[0]]});frame(Q1+QZ.findIndex(z=>!z.t.length))}}
+function go(d){if(back!==null){const b=back;back=null;if(d>0)return frame(b)}
+ if(i==END&&d>0){[CHECKPOINT,COMPLETE,...QZ].forEach(reset);return frame(0)}
+ // After a retry, skip the questions already answered right
+ let n=i+d;if(d>0&&i>=Q1&&SEQ[i].t.length)while(n<END&&firstTry(SEQ[n]))n++;
+ if(n>=0&&n<=END)frame(n)}
+$('nx').onclick=()=>go(1);$('pv').onclick=()=>go(-1);$('re').onclick=()=>frame(i);
+addEventListener('keydown',x=>{if(x.key=='ArrowRight'&&i<END)go(1);if(x.key=='ArrowLeft')go(-1)});
+let x0=null,y0;const sg=$('stage');
+sg.addEventListener('touchstart',x=>{x0=x.touches.length==1?x.touches[0].clientX:null;y0=x.touches[0].clientY},{passive:true});
+sg.addEventListener('touchend',x=>{if(x0===null)return;const t=x.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy)&&(dx>0||i<END))go(dx<0?1:-1)});
+frame(0);
+}</script></body></html>
