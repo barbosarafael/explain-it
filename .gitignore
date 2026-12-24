@@ -1,3 +1,5 @@
 __pycache__/
 .venv/
 .DS_Store
+# Lessons you create stay on your computer
+lessons/

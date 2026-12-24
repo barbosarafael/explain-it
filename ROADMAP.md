@@ -1,7 +1,7 @@
 # Roadmap
 
 ```
-1. Repo base  →  2. Template and tests  →  3. Proof with another topic  →  Backlog
+1. Repo base  →  2. Engine  →  3. Proof with another topic  →  Backlog
 ```
 
 ## Stages
@@ -17,14 +17,17 @@
 
 **Done when:** every approved rule is in the repo.
 
-### 2. Template and tests
+### 2. Engine
 
-- [ ] Separate the layout from the lesson content
-- [ ] Keep all interface text (buttons, feedback) in one place, in PT-BR by default
-- [ ] Rebuild the API vs MCP lesson from the template
-- [ ] Adapt the test to the three sizes
+From a question to a lesson, without opening an AI tool.
 
-**Done when:** the API vs MCP lesson built from the template matches the current one.
+- [x] Template: layout separate from content; both examples rebuilt from it with no visual change
+- [x] Command: `explain "question"` creates and opens the lesson
+- [x] Checks: content, drawings, quiz and layout; the AI fixes what they find, and a broken lesson is never shown
+- [x] Small window with a keyboard shortcut
+- [ ] Trial on the user's computer, with a real AI and 3 real questions
+
+**Done when:** the 3 lessons open and make sense. Also measure how long each one takes.
 
 ### 3. Proof with another topic
 
@@ -42,8 +45,10 @@ Do not start before stage 3 is done.
 
 | Item | What it is | What we know |
 |---|---|---|
-| Second Brain | Ask occasional questions from it | Facts come from official documentation |
-| Romeu | "Explicar a feature" button on each delivery | Romeu leaves a delivery record; the lesson uses that record and the changed code |
+| Second Brain | An "Explicar" button next to its question field | It calls `explain`, and may send a note with `--context` |
+| Romeu | "Explicar a feature" button on each delivery | It calls `explain` with the delivery record in `--context` |
+| API | A door for projects on other computers | Only worth it when the projects move to the cloud; it would wrap the same command |
+| MCP | A door for AI chats | A thin layer over the same command |
 
 ## Decisions
 
@@ -56,4 +61,6 @@ Do not start before stage 3 is done.
 | 2026-12-24 | Focus on stages 1 to 3; integrations stay in the backlog |
 | 2026-12-24 | Repository in English; output in PT-BR by default |
 | 2026-12-24 | Works with any AI tool: rules live in `AGENTS.md` |
+| 2026-12-24 | Other programs use it through a command, not an API or MCP, while everything runs on one computer |
+| 2026-12-24 | Lessons made by the command never wait for a plan to be approved |
 | 2026-12-24 | README demo is one GIF of the four steps, all in English |

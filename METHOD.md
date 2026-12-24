@@ -10,7 +10,7 @@
 |---|---|---|---|
 | Screens, questions included | 5 to 7 | 10 to 14 | 20 to 24 |
 | Questions | 1 | 3 | 5 |
-| Plan approved first | No | No | Yes |
+| Plan approved first | No | No | Only when asked in a conversation |
 | Use it for | A single concept | An idea with parts, or a simple comparison | Two subjects compared in depth |
 | Example | "O que é um endpoint?" | "O que é dark mode?" | "API ou MCP?" |
 
@@ -96,8 +96,8 @@ No hook at the opening. Always in this order:
 
 - [ ] Every frame has at most 2 sentences
 - [ ] The number of screens and questions matches the chosen size
-- [ ] The test passed in every screen size
-- [ ] The screens were looked at one by one, not only tested
+- [ ] The checks passed in every screen size
+- [ ] In a conversation: the screens were looked at one by one, not only checked
 - [ ] The questions were answered both right and wrong
 - [ ] What was not verified was stated honestly
 

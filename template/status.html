@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="{{LANG}}"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{HEADING}}</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--stage:light-dark(#fff6f2,#2a201c);--ink:light-dark(#1a1817,#ffeae3);--one:light-dark(#990f3d,#e0567f);--two:light-dark(#0d7680,#3fb3bd);--soft:light-dark(#f7cfc4,#46342d)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:500 18px/1.45 "Libre Franklin",Arial,sans-serif;min-height:100dvh;display:grid;place-items:center;padding:20px}
+main{background:var(--stage);border-radius:16px;padding:44px 32px;max-width:620px;width:100%;text-align:center;display:grid;gap:18px;justify-items:center}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.1;font-weight:800}
+.q{background:var(--soft);border-radius:12px;padding:10px 20px;font-weight:700;font-size:20px;overflow-wrap:anywhere}
+.dots{display:flex;gap:12px}.dots i{width:18px;height:18px;border-radius:50%;background:var(--two);animation:p 1.2s infinite}.dots i:nth-child(2){animation-delay:.2s;background:var(--one)}.dots i:nth-child(3){animation-delay:.4s;background:var(--ink)}
+@keyframes p{0%,60%,100%{transform:none}30%{transform:translateY(-12px)}}
+ul{text-align:start;padding-inline-start:20px;font-size:16px;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body><main>
+<div class="dots" {{WAITING}}><i></i><i></i><i></i></div>
+<h1 id="h">{{HEADING}}</h1>
+<p class="q">{{QUESTION}}</p>
+<p id="m">{{MESSAGE}}</p>
+{{DETAILS}}
+</main><script>
+// The command replaces this very file when the lesson is ready, so reloading is enough to open it
+const until={{UNTIL}};
+if(until&&Date.now()>until){document.querySelector('.dots').hidden=true;document.getElementById('h').textContent={{STOPPED}};document.getElementById('m').textContent={{STOPPED_HINT}}}
+else if(until)setTimeout(()=>location.reload(),3000);
+</script></body></html>

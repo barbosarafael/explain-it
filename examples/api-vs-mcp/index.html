@@ -1,17 +1,18 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>API ou MCP? Aula visual</title>
-<meta name="description" content="Aula em frames animados, sem voz, sobre a diferença entre API e MCP. Cada frame tem um desenho e até duas frases curtas. Explica endpoint, métodos, header, body, status, host, client, server, tool, resource, prompt, tools/list e tools/call, com o exemplo de marcar um dentista na agenda uma pausa com pergunta, um pedido para completar e um quiz de 3 perguntas. Rosa claro, vinho para API e verde-petróleo para MCP.">
+<!-- A lesson only shows itself: it cannot send or fetch data, apart from the font -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:">
+<title>explain-it</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@500;700;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--stage:light-dark(#fff6f2,#2a201c);--ink:light-dark(#1a1817,#ffeae3);--api:light-dark(#990f3d,#e0567f);--mcp:light-dark(#0d7680,#3fb3bd);--on:light-dark(#fff,#1c1512);--soft:light-dark(#f7cfc4,#46342d)}
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--stage:light-dark(#fff6f2,#2a201c);--ink:light-dark(#1a1817,#ffeae3);--one:light-dark(#990f3d,#e0567f);--two:light-dark(#0d7680,#3fb3bd);--on:light-dark(#fff,#1c1512);--soft:light-dark(#f7cfc4,#46342d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.4 "Libre Franklin",Arial,sans-serif;overflow-x:clip}
 main{max-width:900px;height:100dvh;min-height:640px;margin:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
 button{font:inherit;color:inherit;cursor:pointer;border:0}
-:focus-visible{outline:3px solid var(--mcp);outline-offset:2px}
+:focus-visible{outline:3px solid var(--two);outline-offset:2px}
 [hidden]{display:none!important}
 #part{margin:0;font-weight:700;font-size:16px}
 #stage{flex:1;min-height:0;background:var(--stage);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;touch-action:pan-y}
@@ -35,9 +36,11 @@ svg text.m{font-family:ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace}
 .op button:disabled{cursor:default}.op .ok{background:var(--ink);color:var(--bg)}.op .no{border:4px dashed var(--ink);background:transparent}.op .dim{opacity:.45}
 .op em{font-style:normal;width:24px;flex:none;text-align:center;font-size:24px;line-height:1}#fb code{line-height:1}
 #fb{margin:0;min-height:2.8em;font-weight:700;font-size:18px;max-width:560px;text-wrap:balance}
-.bt{min-height:48px;font-size:17px;font-weight:800;padding:0 22px;border-radius:24px;background:var(--api);color:var(--on)}
+.bt{min-height:48px;font-size:17px;font-weight:800;padding:0 22px;border-radius:24px;background:var(--one);color:var(--on)}
 .score{font-size:clamp(64px,14vw,110px);font-weight:800;line-height:1}
 #ui>*{flex:none}
+/* On phones a tall question drawing gives up height before anything else gets cut */
+@media(max-width:560px){#ui>#qs{flex:0 1 auto;min-height:64px}}
 @media(max-height:710px) and (max-width:560px){main{min-height:600px;gap:8px;padding-block:8px}#stage{padding:12px}#ui{gap:8px}#ui h2{font-size:21px}#qs{max-height:15vh}.op{gap:6px}.op button{min-height:48px;font-size:18px;padding-block:4px}.op.ln button{min-height:64px}#ui:has(.ln) #qs{max-height:27vh}#fb{font-size:16px}.bt{min-height:44px}nav button{min-height:48px}}
 nav{display:grid;grid-template-columns:1fr 2fr;gap:10px}
 /* Wide screens: drawing on the left, options on the right, reserved room for the feedback below */
@@ -57,151 +60,817 @@ nav button{min-height:clamp(46px,8vh,56px);border-radius:14px;font-weight:800;fo
 nav button:disabled{opacity:.4;cursor:default}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body><main>
-<p id="part">API</p>
+<p id="part"></p>
 <section id="stage">
-<div id="hd"><h1 id="tt">API</h1><button id="re" aria-label="Repetir a animação"><svg viewBox="0 0 20 20"><path d="M10 3V0L5 4.500 10 9V6a5 5 0 1 1-5 5H2a8 8 0 1 0 8-8z"/></svg></button></div>
+<div id="hd"><h1 id="tt"></h1><button id="re"><svg viewBox="0 0 20 20"><path d="M10 3V0L5 4.500 10 9V6a5 5 0 1 1-5 5H2a8 8 0 1 0 8-8z"/></svg></button></div>
 <svg id="v" viewBox="0 0 700 560" role="img"></svg>
 <p id="tx" aria-live="polite"></p>
 <div id="ui" hidden></div>
 </section>
-<nav aria-label="Navegação"><button id="pv" disabled>Voltar</button><button id="nx">Avançar</button></nav>
+<nav><button id="pv" disabled></button><button id="nx"></button></nav>
 </main><script>{
+const UI={"back": "Voltar", "next": "Avançar", "replay": "Repetir a animação", "navigation": "Navegação", "backToQuestion": "Voltar à pergunta", "toQuestion": "Ir para a pergunta", "toQuiz": "Ir para o quiz", "seeResult": "Ver resultado", "again": "Ver a aula de novo", "review": "Rever esse frame", "yes": "Isso!", "notYet": "Ainda não.", "tryAgain": "Tente de novo.", "answerIs": "A certa é:", "finalQuestion": "Pergunta final", "quiz": "Quiz: pergunta {n} de {total}", "result": "Resultado", "score": "{n} de {total}", "done": "Você pegou a ideia.", "firstTry": "certas na primeira tentativa", "redo": "Refazer as que faltam"};
 const $=i=>document.getElementById(i);
-const A='var(--api)',C='var(--mcp)',K='var(--ink)',W='var(--stage)',O='var(--on)',F='var(--soft)';
-// Icons, centred on 0,0 and about 96 units wide
-const I={
-app:'<rect x="-30" y="-46" width="60" height="92" rx="10" fill="var(--ink)"/><rect x="-23" y="-36" width="46" height="66" rx="3" fill="var(--stage)"/><rect x="-16" y="-28" width="32" height="20" fill="var(--api)"/><rect x="-16" y="-2" width="32" height="7" fill="var(--soft)"/><rect x="-16" y="11" width="22" height="7" fill="var(--soft)"/><circle cy="38" r="4" fill="var(--stage)"/>',
-srv:[-46,-14,18].map(y=>`<rect x="-46" y="${y}" width="92" height="28" rx="6" fill="var(--mcp)"/><circle cx="-30" cy="${y+14}" r="5" fill="var(--on)"/><rect x="0" y="${y+11}" width="34" height="6" rx="3" fill="var(--on)"/>`).join(''),
-cal:'<rect x="-44" y="-38" width="88" height="82" rx="9" fill="var(--ink)"/><rect x="-36" y="-14" width="72" height="50" rx="3" fill="var(--stage)"/><rect x="-26" y="-48" width="9" height="20" rx="4" fill="var(--ink)"/><rect x="17" y="-48" width="9" height="20" rx="4" fill="var(--ink)"/>'+[-27,-7,13].map(x=>[-7,14].map(y=>`<rect x="${x}" y="${y}" width="14" height="14" rx="2" fill="var(${x==13&&y==14?'--api':'--soft'})"/>`).join('')).join(''),
+
+// ---------- Drawing kit (documented in template/KIT.md) ----------
+const ONE='var(--one)',TWO='var(--two)',INK='var(--ink)',PAPER='var(--stage)',ON='var(--on)',SOFT='var(--soft)';
+// Icons are centred on 0,0 and about 96 units wide
+const icon={
+phone:'<rect x="-30" y="-46" width="60" height="92" rx="10" fill="var(--ink)"/><rect x="-23" y="-36" width="46" height="66" rx="3" fill="var(--stage)"/><rect x="-16" y="-28" width="32" height="20" fill="var(--one)"/><rect x="-16" y="-2" width="32" height="7" fill="var(--soft)"/><rect x="-16" y="11" width="22" height="7" fill="var(--soft)"/><circle cy="38" r="4" fill="var(--stage)"/>',
+server:[-46,-14,18].map(y=>`<rect x="-46" y="${y}" width="92" height="28" rx="6" fill="var(--two)"/><circle cx="-30" cy="${y+14}" r="5" fill="var(--on)"/><rect x="0" y="${y+11}" width="34" height="6" rx="3" fill="var(--on)"/>`).join(''),
+calendar:'<rect x="-44" y="-38" width="88" height="82" rx="9" fill="var(--ink)"/><rect x="-36" y="-14" width="72" height="50" rx="3" fill="var(--stage)"/><rect x="-26" y="-48" width="9" height="20" rx="4" fill="var(--ink)"/><rect x="17" y="-48" width="9" height="20" rx="4" fill="var(--ink)"/>'+[-27,-7,13].map(x=>[-7,14].map(y=>`<rect x="${x}" y="${y}" width="14" height="14" rx="2" fill="var(${x==13&&y==14?'--one':'--soft'})"/>`).join('')).join(''),
 mail:'<rect x="-48" y="-33" width="96" height="68" rx="8" fill="var(--ink)"/><path d="M-39-22L0 9 39-22" fill="none" stroke="var(--stage)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>',
-map:'<path d="M0 48C-26 14-36 2-36-14a36 34 0 0 1 72 0C36 2 26 14 0 48z" fill="var(--ink)"/><circle cy="-13" r="14" fill="var(--stage)"/>',
-ia:'<rect x="-46" y="-34" width="92" height="76" rx="22" fill="var(--mcp)"/><path d="M0-34v-12" stroke="var(--mcp)" stroke-width="7"/><circle cy="-48" r="7" fill="var(--mcp)"/><circle cx="-18" cy="-2" r="9" fill="var(--on)"/><circle cx="18" cy="-2" r="9" fill="var(--on)"/><path d="M-16 21q16 11 32 0" fill="none" stroke="var(--on)" stroke-width="6" stroke-linecap="round"/>',
-you:'<circle cy="-24" r="22" fill="var(--ink)"/><path d="M-42 46c0-34 16-44 42-44s42 10 42 44z" fill="var(--ink)"/>',
-dev:'<circle cy="-26" r="21" fill="var(--ink)"/><path d="M-42 46c0-36 16-46 42-46s42 10 42 46z" fill="var(--ink)"/><path d="M-11 19l-10 9 10 9M11 19l10 9-10 9" fill="none" stroke="var(--stage)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
-key:'<circle cx="-22" r="19" fill="none" stroke="var(--api)" stroke-width="12"/><path d="M-2 0H46M40 0v20M22 0v16" stroke="var(--api)" stroke-width="12" stroke-linecap="round"/>',
-api:'<rect x="-46" y="-46" width="92" height="92" rx="14" fill="var(--api)"/><text y="13" font-size="36" style="fill:var(--on)">API</text>',
-mcp:'<rect x="-54" y="-46" width="108" height="92" rx="14" fill="var(--mcp)"/><text y="13" font-size="36" style="fill:var(--on)">MCP</text>',
-bolt:'<path d="M10-50L-32 8H-4L-12 50 32-12H4z" fill="var(--mcp)"/>',
-book:'<path d="M0-30C-16-42-34-42-48-36V34C-34 28-16 28 0 40 16 28 34 28 48 34V-36C34-42 16-42 0-30z" fill="var(--mcp)"/><path d="M0-30V40" stroke="var(--stage)" stroke-width="6"/>',
+pin:'<path d="M0 48C-26 14-36 2-36-14a36 34 0 0 1 72 0C36 2 26 14 0 48z" fill="var(--ink)"/><circle cy="-13" r="14" fill="var(--stage)"/>',
+ai:'<rect x="-46" y="-34" width="92" height="76" rx="22" fill="var(--two)"/><path d="M0-34v-12" stroke="var(--two)" stroke-width="7"/><circle cy="-48" r="7" fill="var(--two)"/><circle cx="-18" cy="-2" r="9" fill="var(--on)"/><circle cx="18" cy="-2" r="9" fill="var(--on)"/><path d="M-16 21q16 11 32 0" fill="none" stroke="var(--on)" stroke-width="6" stroke-linecap="round"/>',
+person:'<circle cy="-24" r="22" fill="var(--ink)"/><path d="M-42 46c0-34 16-44 42-44s42 10 42 44z" fill="var(--ink)"/>',
+developer:'<circle cy="-26" r="21" fill="var(--ink)"/><path d="M-42 46c0-36 16-46 42-46s42 10 42 46z" fill="var(--ink)"/><path d="M-11 19l-10 9 10 9M11 19l10 9-10 9" fill="none" stroke="var(--stage)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
+key:'<circle cx="-22" r="19" fill="none" stroke="var(--one)" stroke-width="12"/><path d="M-2 0H46M40 0v20M22 0v16" stroke="var(--one)" stroke-width="12" stroke-linecap="round"/>',
+bolt:'<path d="M10-50L-32 8H-4L-12 50 32-12H4z" fill="var(--two)"/>',
+book:'<path d="M0-30C-16-42-34-42-48-36V34C-34 28-16 28 0 40 16 28 34 28 48 34V-36C34-42 16-42 0-30z" fill="var(--two)"/><path d="M0-30V40" stroke="var(--stage)" stroke-width="6"/>',
 note:'<rect x="-38" y="-48" width="76" height="96" rx="9" fill="var(--ink)"/><path d="M-22-22H22M-22 0H22M-22 22H4" stroke="var(--stage)" stroke-width="7" stroke-linecap="round"/>',
 eye:'<path d="M-44 0Q0-50 44 0Q0 50-44 0z" fill="none" stroke="var(--ink)" stroke-width="10"/><circle r="14" fill="var(--ink)"/>',
-trash:'<path d="M-34-26H34M-13-26v-12h26v12M-25-26l5 66h40l5-66" fill="none" stroke="var(--ink)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>'};
-const at=(x,y,s,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})">${s}</g>`;
-const tx=(x,y,s,z=30,f=K,an='middle')=>`<text x="${x}" y="${y}" font-size="${z}" style="fill:${f};text-anchor:${an}">${s}</text>`;
-const mo=(x,y,s,z=30,f=W,an='start')=>`<text class="m" x="${x}" y="${y}" font-size="${z}" style="fill:${f};text-anchor:${an}">${s}</text>`;
-const no=(k,x,y,l,z=1,q=30)=>at(x,y,I[k],z)+tx(x,y+50*z+34,l,q);
-const bx=(x,y,w,h,f,r=16,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${o}/>`;
-const pill=(x,y,w,s,f=K,t=W,z=32)=>bx(x-w/2,y-30,w,60,f,14)+tx(x,y+z*.36,s,z,t);
-const ln=(a,b,d,e,f=K)=>`<path d="M${a} ${b}L${d} ${e}" stroke="${f}" stroke-width="7" fill="none" stroke-linecap="round"/>`;
-const ar=(a,b,d,e,f=K)=>{const g=Math.atan2(e-b,d-a),p=q=>`${d-20*Math.cos(g+q)} ${e-20*Math.sin(g+q)}`;return ln(a,b,d,e,f)+`<path d="M${p(.6)}L${d} ${e}L${p(-.6)}" fill="none" stroke="${f}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`};
-const plus=(x,y,k,f,g)=>at(x,y,`<circle r="42" fill="${f}"/><path d="M0-20V20M-20 0H20" stroke="${g}" stroke-width="10" stroke-linecap="round"/>`,k);
-// Timing: e(second, drawing) appears and stays; m(second, from, to, drawing) travels and disappears
+trash:'<path d="M-34-26H34M-13-26v-12h26v12M-25-26l5 66h40l5-66" fill="none" stroke="var(--ink)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>',
+package:'<path d="M-46-22L0-44 46-22V28L0 50-46 28z" fill="var(--ink)"/><path d="M-46-22L0 0 46-22M0 0V50" fill="none" stroke="var(--stage)" stroke-width="6" stroke-linejoin="round"/>',
+browser:'<rect x="-56" y="-44" width="112" height="88" rx="10" fill="var(--ink)"/><rect x="-48" y="-22" width="96" height="58" rx="4" fill="var(--stage)"/><circle cx="-42" cy="-33" r="4" fill="var(--stage)"/><circle cx="-28" cy="-33" r="4" fill="var(--stage)"/><circle cx="0" cy="7" r="15" fill="var(--ink)"/>',
+database:'<path d="M-40-30V32c0 20 80 20 80 0V-30z" fill="var(--ink)"/><ellipse cy="-30" rx="40" ry="15" fill="var(--soft)" stroke="var(--ink)" stroke-width="6"/><path d="M-37-4c6 14 68 14 74 0M-37 20c6 14 68 14 74 0" fill="none" stroke="var(--stage)" stroke-width="5"/>',
+cloud:'<path d="M-30 34a24 24 0 0 1 2-48 32 32 0 0 1 60 7 21 21 0 0 1 2 41z" fill="var(--ink)"/>',
+lock:'<path d="M-22-6v-14a22 22 0 0 1 44 0v14" fill="none" stroke="var(--ink)" stroke-width="10"/><rect x="-36" y="-8" width="72" height="54" rx="9" fill="var(--ink)"/><circle cy="14" r="8" fill="var(--stage)"/><rect x="-3" y="16" width="6" height="16" fill="var(--stage)"/>',
+clock:'<circle r="42" fill="var(--stage)" stroke="var(--ink)" stroke-width="9"/><path d="M0-24V0L17 12" fill="none" stroke="var(--ink)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>',
+gear:'<rect x="-9" y="-47" width="18" height="22" rx="4" fill="var(--ink)" transform="rotate(0)"/><rect x="-9" y="-47" width="18" height="22" rx="4" fill="var(--ink)" transform="rotate(45)"/><rect x="-9" y="-47" width="18" height="22" rx="4" fill="var(--ink)" transform="rotate(90)"/><rect x="-9" y="-47" width="18" height="22" rx="4" fill="var(--ink)" transform="rotate(135)"/><rect x="-9" y="-47" width="18" height="22" rx="4" fill="var(--ink)" transform="rotate(180)"/><rect x="-9" y="-47" width="18" height="22" rx="4" fill="var(--ink)" transform="rotate(225)"/><rect x="-9" y="-47" width="18" height="22" rx="4" fill="var(--ink)" transform="rotate(270)"/><rect x="-9" y="-47" width="18" height="22" rx="4" fill="var(--ink)" transform="rotate(315)"/><circle r="33" fill="var(--ink)"/><circle r="13" fill="var(--stage)"/>',
+folder:'<path d="M-48-30a8 8 0 0 1 8-8h26l12 13h42a8 8 0 0 1 8 8v48a8 8 0 0 1-8 8h-80a8 8 0 0 1-8-8z" fill="var(--ink)"/><path d="M-48-8H48" stroke="var(--stage)" stroke-width="5"/>',
+chat:'<path d="M-46-28a10 10 0 0 1 10-10h72a10 10 0 0 1 10 10v44a10 10 0 0 1-10 10H-8l-22 20V26h-6a10 10 0 0 1-10-10z" fill="var(--ink)"/><path d="M-26-16H26M-26 4H8" stroke="var(--stage)" stroke-width="7" stroke-linecap="round"/>',
+sun:'<circle r="21" fill="var(--one)"/><path d="M0-33V-45" stroke="var(--one)" stroke-width="9" stroke-linecap="round" transform="rotate(0)"/><path d="M0-33V-45" stroke="var(--one)" stroke-width="9" stroke-linecap="round" transform="rotate(45)"/><path d="M0-33V-45" stroke="var(--one)" stroke-width="9" stroke-linecap="round" transform="rotate(90)"/><path d="M0-33V-45" stroke="var(--one)" stroke-width="9" stroke-linecap="round" transform="rotate(135)"/><path d="M0-33V-45" stroke="var(--one)" stroke-width="9" stroke-linecap="round" transform="rotate(180)"/><path d="M0-33V-45" stroke="var(--one)" stroke-width="9" stroke-linecap="round" transform="rotate(225)"/><path d="M0-33V-45" stroke="var(--one)" stroke-width="9" stroke-linecap="round" transform="rotate(270)"/><path d="M0-33V-45" stroke="var(--one)" stroke-width="9" stroke-linecap="round" transform="rotate(315)"/>',
+moon:'<path d="M14-42A43 43 0 1 0 42 18 36 36 0 0 1 14-42z" fill="var(--two)"/>',
+search:'<circle cx="-9" cy="-9" r="28" fill="var(--stage)" stroke="var(--ink)" stroke-width="10"/><path d="M13 13L40 40" stroke="var(--ink)" stroke-width="13" stroke-linecap="round"/>',
+cart:'<path d="M-46-34h14l12 50h48l12-36H-26" fill="none" stroke="var(--ink)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-14" cy="36" r="8" fill="var(--ink)"/><circle cx="22" cy="36" r="8" fill="var(--ink)"/>',
+house:'<path d="M-46 2L0-40 46 2" fill="none" stroke="var(--ink)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M-32 0V42H32V0L0-28z" fill="var(--ink)"/><rect x="-10" y="12" width="20" height="30" fill="var(--stage)"/>',
+laptop:'<rect x="-40" y="-36" width="80" height="56" rx="7" fill="var(--ink)"/><rect x="-32" y="-28" width="64" height="40" rx="2" fill="var(--stage)"/><path d="M-52 30H52" stroke="var(--ink)" stroke-width="11" stroke-linecap="round"/>',
+chart:'<path d="M-42-40V40H44" fill="none" stroke="var(--ink)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><rect x="-26" y="4" width="16" height="28" rx="3" fill="var(--soft)"/><rect x="-2" y="-14" width="16" height="46" rx="3" fill="var(--ink)"/><rect x="22" y="-34" width="16" height="66" rx="3" fill="var(--one)"/>',
+check:'<circle r="44" fill="var(--two)"/><path d="M-20 2l14 14 26-30" fill="none" stroke="var(--on)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>',
+cross:'<circle r="44" fill="var(--one)"/><path d="M-16-16L16 16M16-16L-16 16" stroke="var(--on)" stroke-width="11" stroke-linecap="round"/>',
+warning:'<path d="M0-42L48 40H-48z" fill="var(--one)" stroke="var(--one)" stroke-width="8" stroke-linejoin="round"/><path d="M0-14V12" stroke="var(--on)" stroke-width="10" stroke-linecap="round"/><circle cy="27" r="6" fill="var(--on)"/>'};
+const place=(x,y,svg,scale=1)=>`<g transform="translate(${x} ${y}) scale(${scale})">${svg}</g>`;
+const text=(x,y,words,size=30,color=INK,anchor='middle')=>`<text x="${x}" y="${y}" font-size="${size}" style="fill:${color};text-anchor:${anchor}">${words}</text>`;
+const code=(x,y,words,size=30,color=PAPER,anchor='start')=>`<text class="m" x="${x}" y="${y}" font-size="${size}" style="fill:${color};text-anchor:${anchor}">${words}</text>`;
+const labeled=(name,x,y,label,scale=1,size=30)=>place(x,y,icon[name],scale)+text(x,y+50*scale+34,label,size);
+const box=(x,y,w,h,color,radius=16,extra='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${radius}" fill="${color}" ${extra}/>`;
+const pill=(x,y,w,words,color=INK,ink=PAPER,size=32)=>box(x-w/2,y-30,w,60,color,14)+text(x,y+size*.36,words,size,ink);
+const badge=(words,color=ONE,w=92)=>`<rect x="${-w/2}" y="-46" width="${w}" height="92" rx="14" fill="${color}"/><text y="13" font-size="36" style="fill:${ON}">${words}</text>`;
+const unknown=(x,y,r=44)=>place(x,y,`<circle r="${r}" fill="none" stroke="${INK}" stroke-width="5" stroke-dasharray="9 9"/>`)+text(x,y+18,'?',52);
+const plus=(x,y,scale=1,color=ONE,ink=ON)=>place(x,y,`<circle r="42" fill="${color}"/><path d="M0-20V20M-20 0H20" stroke="${ink}" stroke-width="10" stroke-linecap="round"/>`,scale);
+const line=(a,b,d,e,f=INK)=>`<path d="M${a} ${b}L${d} ${e}" stroke="${f}" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+const arrow=(a,b,d,e,f=INK)=>{const g=Math.atan2(e-b,d-a),p=q=>`${d-20*Math.cos(g+q)} ${e-20*Math.sin(g+q)}`;return line(a,b,d,e,f)+`<path d="M${p(.6)}L${d} ${e}L${p(-.6)}" fill="none" stroke="${f}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`};
 let out='',endAt=0;
-const s0=s=>{out+=s};
-const e=(d,s)=>{endAt=Math.max(endAt,d+.5);out+=`<g class="e" style="--d:${d}s">${s}</g>`};
-const m=(d,a,b,s)=>{endAt=Math.max(endAt,d+1.3);out+=`<g class="go" style="--d:${d}s;--a:${a[0]}px,${a[1]}px;--b:${b[0]}px,${b[1]}px">${s}</g>`};
-// Central piece of the API part: the request, with 4 slots
-const SL={met:[36,40,166,62],end:[214,40,450,62],hea:[36,114,628,62],bod:[36,188,628,62]};
-const base=(y=0)=>at(0,y,bx(16,20,668,250,K,20)+Object.values(SL).map(([x,Y,w,h])=>bx(x,Y,w,h,'none',10,`stroke="${W}" stroke-opacity=".35" stroke-width="3" stroke-dasharray="8 9"`)).join(''));
-const fill=(k,s,on,y=0)=>{const[x,Y,w,h]=SL[k];return at(0,y,bx(x,Y,w,h,on?A:K,10)+mo(k=='met'?x+w/2:x+18,Y+42,s,k=='met'?34:k=='end'?32:k=='hea'?30:27,on?O:W,k=='met'?'middle':'start'))};
-const HE='Authorization: Bearer a1b2c3',BO='{ "evento": "Dentista, sexta 10h" }';
-const evt=(x,y,h)=>bx(x-112,y-55,224,110,F,14)+tx(x,y-6,'Dentista',38)+tx(x,y+36,h,31);
-// Central piece of the MCP part: host, server, API and calendar
-const cHost=y=>bx(16,y,290,240,F,22)+tx(161,y+50,'Host',38,C)+at(92,y+145,I.ia,1.1)+bx(160,y+110,130,70,K,12)+tx(225,y+156,'Client',34,W);
-const cSrv=(y,s)=>bx(394,y,290,240,C,22)+tx(539,y+50,'Server',38,O)+bx(410,y+72,258,148,W,12)+s;
-const cApi=y=>ar(539,y+250,539,y+290,A)+at(539,y+356,I.api,1.2);
-const cCal=y=>ar(470,y+356,245,y+356,A)+at(165,y+356,I.cal,1.2);
-// Message exchange between client and server
-const seq=()=>bx(16,16,210,80,K,16)+tx(121,68,'Client',36,W)+bx(474,16,210,80,C,16)+tx(579,68,'Server',36,O);
-const tri=()=>[100,270,440].map((y,i)=>at(85,y,I.ia,1.05)+at(615,y,I[['cal','mail','map'][i]],1.05)).join('')+tx(90,32,'Apps de IA',30)+tx(615,32,'Sistemas',30);
-const P1='Parte técnica: API',P2='Parte técnica: MCP',P3='Exemplo prático';
-// [part, title, text (up to 2 short sentences), drawing]
-const FR=[
-[P1,'API','A API é a porta de entrada de um sistema. O programa manda um pedido e recebe uma resposta.',()=>{s0(no('app',90,250,'Programa',1.5)+no('cal',610,250,'Agenda',1.5));e(.3,at(350,240,bx(-95,-190,190,370,A,14)+bx(-75,-120,150,300,K,6)+tx(0,-138,'API',46,O)+`<path d="M-75-120L-36-94V206L-75 180z" fill="${F}"/>`));m(1.2,[90,250],[610,250],pill(0,0,160,'pedido',A,O));e(2.3,ar(130,490,300,490,A)+tx(215,535,'pedido'));m(2.9,[610,250],[90,250],pill(0,0,180,'resposta'));e(4,ar(570,490,400,490)+tx(485,535,'resposta'))}],
-[P1,'Endpoint: o endereço','Todo pedido vai para um endereço, o endpoint. Aqui, /eventos leva aos eventos da agenda.',()=>{s0(base());e(.6,fill('end','/eventos',1));e(1.4,ar(521,284,521,322,A)+bx(358,335,326,210,F,20)+mo(521,382,'/eventos',34,K,'middle')+at(521,449,I.cal,.95)+tx(521,528,'eventos'));e(2.4,`<g opacity=".5">${bx(16,335,326,210,F,20)+mo(179,382,'/contatos',34,K,'middle')+at(179,449,I.you,.9)+tx(179,528,'outro endereço',30)}</g>`)}],
-[P1,'Método: a ação','O método diz o que fazer. No mesmo endereço, GET busca e POST cria.',()=>{s0(base()+fill('end','/eventos',0));e(.5,bx(16,300,326,245,F,20)+mo(179,358,'GET',46,K,'middle')+at(105,440,I.cal,1.05)+ar(170,440,226,440)+at(282,440,I.eye,.85)+tx(179,528,'busca',32));m(.9,[119,71],[119,330],mo(0,0,'GET',34,W,'middle'));e(2.2,bx(358,300,326,245,A,20)+mo(521,358,'POST',46,O,'middle')+at(435,440,`<path d="M0-32V32M-32 0H32" stroke="${O}" stroke-width="14" stroke-linecap="round"/>`)+ar(485,440,535,440,O)+bx(555,384,112,112,W,14)+at(611,440,I.cal,.95)+tx(480,528,'cria',32,O));e(3,fill('met','POST',1))}],
-[P1,'PATCH e DELETE','PATCH altera um evento que já existe. DELETE apaga o evento.',()=>{s0(evt(128,140,'sexta, 9:00')+ln(30,285,670,285,F)+evt(128,430,'sexta, 10:00'));e(.6,pill(350,95,170,'PATCH',A,O,36)+ar(262,155,438,155,A)+tx(350,208,'altera',34));e(1.4,bx(460,85,224,110,F,14)+tx(572,134,'Dentista',38)+bx(474,144,196,42,K,8)+tx(572,176,'sexta, 10:00',30,W));e(2.6,pill(350,385,180,'DELETE',A,O,36)+ar(262,445,438,445,A)+tx(350,498,'apaga',34));e(3.4,bx(460,375,224,110,'none',14,`stroke="${K}" stroke-width="4" stroke-dasharray="9 10"`)+at(572,430,I.trash,.85))}],
-[P1,'Header: quem está pedindo','O header leva informações sobre o pedido. Aqui, leva a chave que prova quem você é.',()=>{s0(base()+fill('met','POST',0)+fill('end','/eventos',0));e(.6,fill('hea',HE,1));e(1.6,ar(350,284,350,330,A)+bx(16,345,668,200,F,20)+at(170,445,I.key,1.9)+tx(470,430,'chave de acesso',38)+tx(470,480,'prova quem pede',32))}],
-[P1,'Body: os dados','O body leva os dados do evento. Eles vão em JSON, um formato de texto que os sistemas entendem.',()=>{s0(base()+fill('met','POST',0)+fill('end','/eventos',0)+fill('hea',HE,0));e(.6,fill('bod',BO,1));e(1.6,ar(350,284,350,330,A)+bx(16,345,668,200,F,20)+at(150,445,I.cal,1.5)+tx(460,435,'Dentista',46)+tx(460,490,'sexta, 10h',38))}],
-[P1,'Status: o resultado','A resposta traz um número, o status. Com a chave, 201: criado; sem ela, 401: não autorizado.',()=>{[[140,1],[410,0]].forEach(([y,g],n)=>{const t=.4+n*2.2;e(t,bx(16,y-85,290,170,K,18)+mo(161,y-22,'POST /eventos',32,W,'middle')+(g?at(161,y+36,I.key.replaceAll('--api','--stage'),.8):tx(161,y+48,'sem chave',32,W)));e(t+.6,ar(318,y,362,y,A)+at(420,y,I.api,1.05));e(t+1.3,ar(478,y,516,y,A)+(g?bx(528,y-85,158,170,K,18)+at(607,y-38,`<path d="M-24 2l16 16 32-38" fill="none" stroke="${W}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>`)+mo(607,y+34,'201',50,W,'middle')+tx(607,y+68,'criado',28,W):bx(530,y-83,154,166,'none',18,`stroke="${K}" stroke-width="5" stroke-dasharray="10 10"`)+at(607,y-38,`<path d="M-17-17L17 17M17-17L-17 17" stroke="${K}" stroke-width="11" stroke-linecap="round"/>`)+mo(607,y+34,'401',50,K,'middle')+tx(607,y+68,'barrado',28)))})}],
-[P2,'O problema: cada API é de um jeito','Cada API tem endereços e regras próprias. Sem um padrão, cada app de IA precisa de uma ligação para cada sistema.',()=>{s0(tri());let n=0;for(const a of[100,270,440])for(const b of[100,270,440])e(.5+.3*n++,ln(150,a,545,b,A));e(3.4,pill(350,528,250,'9 ligações',A,O))}],
-[P2,'MCP: um padrão só','MCP é um padrão aberto para ligar apps de IA a sistemas. Cada lado se adapta uma única vez.',()=>{s0(tri());e(.5,bx(275,55,150,430,C,20)+tx(350,288,'MCP',54,O));[100,270,440].forEach((y,i)=>{e(1.2+i*.3,ln(150,y,262,y,C));e(2.1+i*.3,ln(438,y,545,y,C))});e(3.2,pill(350,528,250,'6 ligações',C,O))}],
-[P2,'Host e client','O host é o app de IA que você usa. Dentro dele, cada client cuida de uma conexão.',()=>{e(.4,bx(16,30,450,500,F,22)+tx(241,90,'Host',46,C)+at(125,285,I.ia,1.4)+tx(125,395,'app de IA',30));[[190,'cal'],[400,'mail']].forEach(([y,k],i)=>{e(1.4+i*.8,bx(262,y-42,180,84,K,14)+tx(352,y+13,'Client',38,W));e(1.8+i*.8,ar(452,y,545,y,C)+at(618,y,I[k],1.15))})}],
-[P2,'Server: a ponte','O server mostra à IA o que o sistema sabe fazer. Por trás, ele costuma chamar a API.',()=>{const y=50;s0(cHost(y));e(.5,ar(314,y+130,384,y+130,C)+cSrv(y,tx(539,y+135,'criar evento',34)+tx(539,y+185,'ver a semana',34)));e(1.6,cApi(y));e(2.3,cCal(y))}],
-[P2,'Tool e resource','Uma tool é uma ação que a IA pode executar. Um resource é um conteúdo que ela pode ler.',()=>{s0(bx(16,10,668,66,C,18)+tx(350,56,'Server',40,O));e(.5,bx(16,92,326,455,F,20)+at(85,160,I.bolt,.95)+tx(130,177,'Tool',48,K,'start')+bx(32,235,294,66,K,12)+mo(179,279,'criar_evento',34,W,'middle'));e(1.3,plus(115,405,1,C,O)+at(240,405,I.cal,1.15)+tx(179,515,'faz algo'));e(2.4,bx(358,92,326,455,F,20)+at(422,160,I.book,.8)+tx(474,174,'Resource',42,K,'start')+bx(374,235,294,66,K,12)+mo(521,279,'agenda://semana',30,W,'middle'));e(3.2,['seg  9:00','qua 18:00','sex 10:00'].map((s,i)=>bx(390,318+i*52,262,44,W,8)+mo(521,350+i*52,s,29,K,'middle')).join('')+tx(521,515,'só leitura'))}],
-[P2,'Prompt','No MCP, um prompt é um modelo pronto de instrução. Você escolhe um, e a IA já sabe o que fazer.',()=>{s0(no('you',90,75,'você',1));e(.5,ar(160,75,215,75)+bx(230,30,454,90,K,16)+mo(457,87,'/planejar_semana',38,W,'middle'));e(1.5,ar(457,132,457,176,C)+bx(16,190,668,150,F,20)+at(85,265,I.note,1)+tx(150,250,'“Leia minha agenda e ache',36,K,'start')+tx(150,302,'3 horários livres”',36,K,'start'));e(2.6,ar(350,352,350,394,C)+at(350,470,I.ia,1.25))}],
-[P2,'tools/list: o que você oferece?','O client pergunta quais tools existem com tools/list. A resposta diz o que cada uma faz e quais dados ela pede.',()=>{s0(seq());m(.4,[121,150],[579,150],pill(0,0,200,'tools/list',K));e(1.5,ar(60,170,640,170,K)+mo(350,150,'tools/list',34,K,'middle'));e(2.3,ar(640,240,60,240,C)+tx(350,220,'lista de tools',32));['criar_evento|pede: título, dia e hora','apagar_evento|pede: qual evento'].forEach((s,i)=>{const[a,b]=s.split('|'),y=270+i*140;e(3+i*.5,bx(16,y,668,126,F,18)+at(75,y+63,I.bolt,.85)+mo(130,y+54,a,36,K)+tx(130,y+98,b,31,K,'start'))})}],
-[P2,'tools/call: faça isto','A IA escolhe a tool e preenche os dados. O client envia tudo com tools/call, em formato JSON-RPC.',()=>{s0(seq());m(.4,[121,150],[579,150],pill(0,0,200,'tools/call',K));e(1.5,ar(60,170,640,170,K)+mo(350,150,'tools/call',34,K,'middle'));e(2.2,bx(16,200,668,345,K,20));[['{ "jsonrpc": "2.0",',0],['"method": "tools/call",',1],['"params": {',1],['"name": "criar_evento",',2],['"arguments": {"titulo":"Dentista",',2],['"dia":"sexta", "hora":"10h"}',3],['} }',1]].forEach(([s,n],i)=>e(2.4+i*.35,(i==1||i==3?bx(30+n*28,208+i*47,s.length*16.3+24,42,C,8):'')+mo(42+n*28,239+i*47,s,27,i==1||i==3?O:W)))}],
-[P3,'Só com API','O programador escreve o pedido inteiro no código. Método, endpoint, header e body já ficam definidos.',()=>{s0(tx(350,36,'Marcar dentista, sexta às 10h',36)+base(35));[['met','POST'],['end','/eventos'],['hea',HE],['bod',BO]].forEach(([k,s],i)=>e(.8+i*.6,fill(k,s,1,35)));e(.4,no('dev',110,405,'Programador',1.4));e(3.4,ar(190,405,265,405,A)+at(335,405,I.api,1.3));e(4.1,ar(405,405,480,405,A)+no('cal',565,405,'Agenda',1.4));e(4.7,pill(335,520,210,'201 criado'))}],
-[P3,'Com MCP','Você pede em português, e a IA escolhe a tool. O server recebe e chama a mesma API.',()=>{const y=100;s0(bx(16,4,668,70,K,20)+tx(350,51,'“Marque o dentista na sexta, às 10h”',35,W));e(.7,cHost(y));e(1.7,ar(314,y+130,384,y+130,C)+cSrv(y,at(539,y+112,I.bolt,.6)+mo(539,y+190,'criar_evento',33,K,'middle')));e(2.8,cApi(y));e(3.6,ar(470,y+356,425,y+356,A)+at(355,y+356,I.cal,1.1)+bx(24,y+301,240,110,F,14)+tx(144,y+350,'Dentista',38)+tx(144,y+392,'sexta às 10h',31))}],
-[P3,'MCP não substitui a API','O programador vai direto à API. A IA chega à mesma API passando pelo MCP.',()=>{s0(at(420,270,I.api,1.35)+ar(492,270,540,270,A)+no('cal',615,270,'Agenda',1.3));e(.6,no('dev',112,100,'Programador',1.25)+ar(185,125,345,225,A));e(1.8,no('ia',90,420,'IA',1.25));e(2.5,ar(160,420,190,420,C)+at(265,420,I.mcp,1.15));e(3.2,ar(332,385,372,345,C))}],
-[P3,'Lado a lado','Na API, o programador define o pedido no código. No MCP, a IA escolhe a tool na hora.',()=>{e(.4,bx(16,10,326,400,A,24)+tx(179,78,'API',58,O)+bx(54,100,250,180,W,20)+at(179,190,I.dev,1.45)+tx(179,332,'programador',36,O)+tx(179,378,'escreve o pedido',33,O));e(1.6,bx(358,10,326,400,C,24)+tx(521,78,'MCP',58,O)+bx(396,100,250,180,W,20)+at(521,194,I.ia,1.45)+tx(521,332,'IA',36,O)+tx(521,378,'escolhe a tool',33,O));e(2.8,bx(16,430,668,115,F,22)+at(110,488,I.cal,.95)+tx(400,502,'o mesmo evento',46))}]];
-// Questions. Option: [label, why it is wrong or right, index in FR of the frame to review]
-// Drawings belong to the question and options are text only, so nothing hints at the answer
-const unknown=(x,y,r=44)=>at(x,y,`<circle r="${r}" fill="none" stroke="${K}" stroke-width="5" stroke-dasharray="9 9"/>`)+tx(x,y+18,'?',52);
-const CHECKPOINT={part:'Pausa: sua vez',q:'Qual pedido cria um evento novo?',r:1,h:190,
- d:()=>no('app',90,75,'Programa',1.2)+ar(165,85,245,85)+unknown(305,85)+ar(365,85,445,85)+evt(570,85,'sexta, 10h'),
- o:[['<code>GET /eventos</code>','GET só busca os eventos que já existem.',2],
- ['<code>POST /eventos</code>','POST cria um evento novo.'],
- ['<code>PATCH /eventos/7</code>','PATCH altera um evento que já existe.',3]]};
-const COMPLETE={part:'Exemplo prático: sua vez',q:'O dentista mudou para as 11h. Complete o pedido.',r:2,h:420,inline:1,
- d:ok=>base()+(ok?fill('met','PATCH',1):bx(36,40,166,62,W,10)+tx(119,86,'?',44))+fill('end','/eventos/7',0)+fill('hea',HE,0)+fill('bod','{ "hora": "11h" }',0)+evt(130,350,'sexta, 10h')+ar(262,365,438,365,A)+tx(350,340,'evento 7',32)+evt(570,350,'sexta, 11h'),
- o:[['<code>GET</code>','GET só busca. O evento continuaria às 10h.',2],
- ['<code>POST</code>','POST criaria um segundo dentista na agenda.',2],
- ['<code>PATCH</code>','PATCH altera o evento 7, que já existe.']]};
-const packageIcon='<path d="M-46-22L0-44 46-22V28L0 50-46 28z" fill="var(--ink)"/><path d="M-46-22L0 0 46-22M0 0V50" fill="none" stroke="var(--stage)" stroke-width="6" stroke-linejoin="round"/>';
-const browserIcon='<rect x="-56" y="-44" width="112" height="88" rx="10" fill="var(--ink)"/><rect x="-48" y="-22" width="96" height="58" rx="4" fill="var(--stage)"/><circle cx="-42" cy="-33" r="4" fill="var(--stage)"/><circle cx="-28" cy="-33" r="4" fill="var(--stage)"/><circle cx="0" cy="7" r="15" fill="var(--ink)"/>';
-const QZ=[
-{q:'Você pede isso a um app de IA com MCP. Quem escolhe a tool?',r:2,h:150,
- d:()=>at(70,75,I.you,1.15)+bx(150,18,400,114,F,22)+tx(350,66,'“Onde está minha',34)+tx(350,108,'encomenda?”',34)+at(635,75,packageIcon,1),
- o:[['O programador','Ele define o pedido quando usa a API direto no código.',18],
- ['O server','O server mostra as tools, mas não decide qual usar.',13],
- ['A IA','Ela lê a lista de tools e escolhe a certa.']]},
-{q:'Um site sem IA faz sempre este mesmo pedido. O que ele usa?',r:1,h:190,
- d:()=>no('app',75,75,'Site',1.2).replace(I.app,browserIcon)+ar(155,75,200,75)+bx(214,35,290,80,K,14)+mo(359,86,'GET /previsao',32,W,'middle')+ar(518,75,563,75)+at(625,75,'<circle cx="16" cy="-14" r="24" fill="var(--soft)"/><path d="M-32 30a20 20 0 0 1 2-40 26 26 0 0 1 48 6 17 17 0 0 1 2 34z" fill="var(--ink)"/>',1.1)+tx(625,159,'Previsão',30),
- o:[['Só o MCP','O MCP liga apps de IA a sistemas, e esse site não usa IA.',8],
- ['Só a API','O pedido é fixo no código, então a API basta.'],
- ['O MCP e a API','Não há IA para escolher nada: o pedido já está pronto.',15]]},
-{q:'Qual é a relação entre MCP e API?',r:0,h:150,
- d:()=>at(180,75,I.mcp,1.25)+ln(262,75,292,75)+unknown(350,75)+ln(408,75,438,75)+at(515,75,I.api,1.25),
- o:[['O MCP pode usar a API','O server do MCP costuma chamar a API do sistema.'],
- ['O MCP substitui a API','A API continua lá, fazendo o trabalho por trás.',17],
- ['O MCP é igual à API','Uma é a porta de um sistema; o outro liga a IA a vários.',8]]}];
-QZ.forEach((z,k)=>z.part=`Quiz: pergunta ${k+1} de 3`);
-// Lesson order: API, checkpoint, MCP, example with a request to complete, quiz
-const SEQ=[...FR.slice(0,7),CHECKPOINT,...FR.slice(7,16),COMPLETE,...FR.slice(16),...QZ];
-const Q1=SEQ.length-QZ.length,END=SEQ.length,indexOfFrame=n=>SEQ.indexOf(FR[n]);
+const still=svg=>{out+=svg};
+const appear=(at,svg)=>{endAt=Math.max(endAt,at+.5);out+=`<g class="e" style="--d:${at}s">${svg}</g>`};
+const travel=(at,from,to,svg)=>{endAt=Math.max(endAt,at+1.3);out+=`<g class="go" style="--d:${at}s;--a:${from[0]}px,${from[1]}px;--b:${to[0]}px,${to[1]}px">${svg}</g>`};
+
+// ---------- Lesson engine ----------
+function lesson(L){
+Object.assign(UI,L.ui);document.title=L.title;
+$('re').ariaLabel=UI.replay;document.querySelector('nav').ariaLabel=UI.navigation;$('pv').textContent=UI.back;
+const S=L.screens,END=S.length,isQ=x=>!!x.question,QS=S.filter(isQ),FINAL=QS.filter(q=>q.final),FIRST=S.indexOf(FINAL[0]),byId=id=>S.findIndex(x=>x.id===id);
 let i=0,back=null,tm;
-const reset=z=>{z.t=[];z.ord=z.ord||[0,1,2]};[CHECKPOINT,COMPLETE,...QZ].forEach(reset);
-const isRight=z=>z.t.includes(z.r),isDone=z=>isRight(z)||z.t.length>1,firstTry=z=>z.t[0]===z.r;
-function frame(n){i=n;clearTimeout(tm);const x=SEQ[n],f=Array.isArray(x);$('hd').hidden=$('tx').hidden=!f;$('v').style.display=f?'':'none';$('ui').hidden=f;
+const right=q=>q.options.findIndex(o=>o.right);
+// tries: options picked so far; order: how the options are listed
+const reset=q=>{q.tries=[];q.order=q.order||[0,1,2]};QS.forEach(reset);
+const isRight=q=>q.tries.includes(right(q)),isDone=q=>isRight(q)||q.tries.length>1,firstTry=q=>q.tries[0]===right(q);
+const partOf=x=>x.part||(FINAL.length==1?UI.finalQuestion:UI.quiz.replace('{n}',FINAL.indexOf(x)+1).replace('{total}',FINAL.length));
+function show(n){i=n;clearTimeout(tm);const x=S[n],f=x&&!isQ(x);$('hd').hidden=$('tx').hidden=!f;$('v').style.display=f?'':'none';$('ui').hidden=f;
  $('pv').disabled=n<=0;$('nx').classList.remove('rdy');
- $('nx').textContent=back!==null?'Voltar à pergunta':n==Q1-1?'Ir para o quiz':n==END-1?'Ver resultado':n==END?'Ver a aula de novo':'Avançar';
- if(f){const[p,t,c,d]=x;out='';endAt=0;d();$('part').textContent=p;$('tt').textContent=t;$('tx').textContent=c;$('v').innerHTML=out;$('v').setAttribute('aria-label',t+'. '+c);tm=setTimeout(()=>$('nx').classList.add('rdy'),endAt*1000)}
- else if(x)quiz(x);else end()}
-function quiz(z){const ui=$('ui');ui.className='q';$('part').textContent=z.part;
- ui.innerHTML=`<h2>${z.q}</h2><svg id="qs" viewBox="0 0 700 ${z.h}" aria-hidden="true"></svg><div class="op${z.inline?' ln':''}">${z.ord.map(j=>`<button data-j="${j}"><span>${z.o[j][0]}</span><em></em></button>`).join('')}</div><p id="fb" aria-live="polite"></p><button class="bt" id="rv" style="visibility:hidden">Rever esse frame</button>`;
- const b=[...ui.querySelectorAll('.op button')];
+ $('nx').textContent=back!==null?UI.backToQuestion:n==FIRST-1?(FINAL.length==1?UI.toQuestion:UI.toQuiz):n==END-1?UI.seeResult:n==END?UI.again:UI.next;
+ if(f){out='';endAt=0;x.draw();$('part').textContent=partOf(x);$('tt').textContent=x.title;$('tx').textContent=x.text;$('v').innerHTML=out;$('v').setAttribute('aria-label',x.title+'. '+x.text);tm=setTimeout(()=>$('nx').classList.add('rdy'),endAt*1000)}
+ else if(x)ask(x);else result()}
+function ask(q){const ui=$('ui');ui.className='q';$('part').textContent=partOf(q);
+ ui.innerHTML=`<h2>${q.question}</h2><svg id="qs" viewBox="0 0 700 ${q.height||190}" aria-hidden="true"></svg><div class="op${q.inline?' ln':''}">${q.order.map(j=>`<button data-j="${j}"><span>${q.options[j].label}</span><em></em></button>`).join('')}</div><p id="fb" aria-live="polite"></p><button class="bt" id="rv" style="visibility:hidden">${UI.review}</button>`;
+ const b=[...ui.querySelectorAll('.op button')],r=right(q);
  // 1st miss: only the reason. The answer shows when the learner gets it right or misses twice
- const paint=()=>{const u=z.t.at(-1),f=isDone(z),ok=isRight(z);$('qs').innerHTML=z.d(f);if(u===undefined)return;
-  b.forEach(x=>{const j=+x.dataset.j,er=z.t.includes(j)&&j!=z.r,c=f&&j==z.r;x.disabled=f||er;x.className=c?'ok':er?'no':f?'dim':'';x.querySelector('em').textContent=c?'✓':er?'✕':''});
-  $('fb').innerHTML=ok?`Isso! ${z.o[u][1]}`:f?`${z.o[u][1]} A certa é: ${z.o[z.r][0]}.`:`Ainda não. ${z.o[u][1]} Tente de novo.`;
+ const paint=()=>{const u=q.options[q.tries.at(-1)],f=isDone(q),ok=isRight(q);$('qs').innerHTML=q.draw(f);if(!u)return;
+  b.forEach(x=>{const j=+x.dataset.j,er=q.tries.includes(j)&&j!=r,c=f&&j==r;x.disabled=f||er;x.className=c?'ok':er?'no':f?'dim':'';x.querySelector('em').textContent=c?'✓':er?'✕':''});
+  $('fb').innerHTML=ok?`${UI.yes} ${u.why}`:f?`${u.why} ${UI.answerIs} ${q.options[r].label}.`:`${UI.notYet} ${u.why} ${UI.tryAgain}`;
   $('rv').style.visibility=ok?'hidden':'';$('nx').classList.toggle('rdy',f)};
- $('rv').onclick=()=>{back=i;frame(indexOfFrame(z.o[z.t.at(-1)][2]))};
- b.forEach(x=>x.onclick=()=>{z.t.push(+x.dataset.j);paint()});paint()}
-function end(){$('ui').className='';const k=QZ.filter(firstTry).length;$('part').textContent='Resultado';$('nx').classList.add('rdy');
- $('ui').innerHTML=`<div class="score">${k} de 3</div><h2>${k==3?'Você pegou a diferença.':'certas na primeira tentativa'}</h2>${k<3?'<button class="bt" id="rf">Refazer as que faltam</button>':''}`;
+ $('rv').onclick=()=>{back=i;show(byId(q.options[q.tries.at(-1)].review))};
+ b.forEach(x=>x.onclick=()=>{q.tries.push(+x.dataset.j);paint()});paint()}
+function result(){$('ui').className='';const k=FINAL.filter(firstTry).length,n=FINAL.length;$('part').textContent=UI.result;$('nx').classList.add('rdy');
+ $('ui').innerHTML=`<div class="score">${UI.score.replace('{n}',k).replace('{total}',n)}</div><h2>${k==n?L.done||UI.done:UI.firstTry}</h2>${k<n?`<button class="bt" id="rf">${UI.redo}</button>`:''}`;
  // On retry the options change order, so the idea counts and not the position
- if(k<3)$('rf').onclick=()=>{QZ.filter(z=>!firstTry(z)).forEach(z=>{reset(z);z.ord=[...z.ord.slice(1),z.ord[0]]});frame(Q1+QZ.findIndex(z=>!z.t.length))}}
-function go(d){if(back!==null){const b=back;back=null;if(d>0)return frame(b)}
- if(i==END&&d>0){[CHECKPOINT,COMPLETE,...QZ].forEach(reset);return frame(0)}
+ if(k<n)$('rf').onclick=()=>{FINAL.filter(q=>!firstTry(q)).forEach(q=>{reset(q);q.order=[...q.order.slice(1),q.order[0]]});show(S.indexOf(FINAL.find(q=>!q.tries.length)))}}
+function go(d){if(back!==null){const b=back;back=null;if(d>0)return show(b)}
+ if(i==END&&d>0){QS.forEach(reset);return show(0)}
  // After a retry, skip the questions already answered right
- let n=i+d;if(d>0&&i>=Q1&&SEQ[i].t.length)while(n<END&&firstTry(SEQ[n]))n++;
- if(n>=0&&n<=END)frame(n)}
-$('nx').onclick=()=>go(1);$('pv').onclick=()=>go(-1);$('re').onclick=()=>frame(i);
+ let n=i+d;if(d>0&&i>=FIRST&&S[i].tries?.length)while(n<END&&isQ(S[n])&&firstTry(S[n]))n++;
+ if(n>=0&&n<=END)show(n)}
+$('nx').onclick=()=>go(1);$('pv').onclick=()=>go(-1);$('re').onclick=()=>show(i);
 addEventListener('keydown',x=>{if(x.key=='ArrowRight'&&i<END)go(1);if(x.key=='ArrowLeft')go(-1)});
 let x0=null,y0;const sg=$('stage');
 sg.addEventListener('touchstart',x=>{x0=x.touches.length==1?x.touches[0].clientX:null;y0=x.touches[0].clientY},{passive:true});
 sg.addEventListener('touchend',x=>{if(x0===null)return;const t=x.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy)&&(dx>0||i<END))go(dx<0?1:-1)});
-frame(0);
+// What the checks read
+window.LESSON={size:L.size,screens:S.map(x=>isQ(x)?{kind:'question',id:x.id,final:!!x.final,question:x.question,options:x.options.map(o=>({label:o.label,why:o.why,right:!!o.right,review:o.review}))}:{kind:'frame',id:x.id,part:x.part,title:x.title,text:x.text}),show};
+show(0)}
+
+// ---------- Lesson content ----------
+// The content only draws and describes: it gets no access to the page or the browser
+((window,document,location,top,parent,self,globalThis,navigator,open,fetch)=>{
+// Pieces this lesson reuses
+const PART_1 = 'Parte técnica: API';
+const PART_2 = 'Parte técnica: MCP';
+const PART_3 = 'Exemplo prático';
+const SLOTS = {
+  met: [36, 40, 166, 62],
+  end: [214, 40, 450, 62],
+  hea: [36, 114, 628, 62],
+  bod: [36, 188, 628, 62],
+};
+const requestCard = (y = 0) =>
+  place(
+    0,
+    y,
+    box(16, 20, 668, 250, INK, 20) +
+      Object.values(SLOTS)
+        .map(([x, Y, w, h]) =>
+          box(
+            x,
+            Y,
+            w,
+            h,
+            'none',
+            10,
+            `stroke="${PAPER}" stroke-opacity=".35" stroke-width="3" stroke-dasharray="8 9"`,
+          ),
+        )
+        .join(''),
+  );
+const slot = (k, s, on, y = 0) => {
+  const [x, Y, w, h] = SLOTS[k];
+  return place(
+    0,
+    y,
+    box(x, Y, w, h, on ? ONE : INK, 10) +
+      code(
+        k == 'met' ? x + w / 2 : x + 18,
+        Y + 42,
+        s,
+        k == 'met' ? 34 : k == 'end' ? 32 : k == 'hea' ? 30 : 27,
+        on ? ON : PAPER,
+        k == 'met' ? 'middle' : 'start',
+      ),
+  );
+};
+const HEADER = 'Authorization: Bearer a1b2c3';
+const BODY = '{ "evento": "Dentista, sexta 10h" }';
+const eventCard = (x, y, h) =>
+  box(x - 112, y - 55, 224, 110, SOFT, 14) + text(x, y - 6, 'Dentista', 38) + text(x, y + 36, h, 31);
+const hostBox = (y) =>
+  box(16, y, 290, 240, SOFT, 22) +
+  text(161, y + 50, 'Host', 38, TWO) +
+  place(92, y + 145, icon.ai, 1.1) +
+  box(160, y + 110, 130, 70, INK, 12) +
+  text(225, y + 156, 'Client', 34, PAPER);
+const serverBox = (y, s) =>
+  box(394, y, 290, 240, TWO, 22) +
+  text(539, y + 50, 'Server', 38, ON) +
+  box(410, y + 72, 258, 148, PAPER, 12) +
+  s;
+const apiBelow = (y) => arrow(539, y + 250, 539, y + 290, ONE) + place(539, y + 356, badge('API'), 1.2);
+const calendarBelow = (y) => arrow(470, y + 356, 245, y + 356, ONE) + place(165, y + 356, icon.calendar, 1.2);
+const twoSides = () =>
+  box(16, 16, 210, 80, INK, 16) +
+  text(121, 68, 'Client', 36, PAPER) +
+  box(474, 16, 210, 80, TWO, 16) +
+  text(579, 68, 'Server', 36, ON);
+const threeByThree = () =>
+  [100, 270, 440]
+    .map((y, i) => place(85, y, icon.ai, 1.05) + place(615, y, icon[['calendar', 'mail', 'pin'][i]], 1.05))
+    .join('') +
+  text(90, 32, 'Apps de IA', 30) +
+  text(615, 32, 'Sistemas', 30);
+
+lesson({
+  size: 'full',
+  title: 'API ou MCP? Aula visual',
+  done: 'Você pegou a diferença.',
+  screens: [
+    {
+      id: 'api',
+      part: PART_1,
+      title: 'API',
+      text: 'A API é a porta de entrada de um sistema. O programa manda um pedido e recebe uma resposta.',
+      draw: () => {
+        still(labeled('phone', 90, 250, 'Programa', 1.5) + labeled('calendar', 610, 250, 'Agenda', 1.5));
+        appear(
+          0.3,
+          place(
+            350,
+            240,
+            box(-95, -190, 190, 370, ONE, 14) +
+              box(-75, -120, 150, 300, INK, 6) +
+              text(0, -138, 'API', 46, ON) +
+              `<path d="M-75-120L-36-94V206L-75 180z" fill="${SOFT}"/>`,
+          ),
+        );
+        travel(1.2, [90, 250], [610, 250], pill(0, 0, 160, 'pedido', ONE, ON));
+        appear(2.3, arrow(130, 490, 300, 490, ONE) + text(215, 535, 'pedido'));
+        travel(2.9, [610, 250], [90, 250], pill(0, 0, 180, 'resposta'));
+        appear(4, arrow(570, 490, 400, 490) + text(485, 535, 'resposta'));
+      },
+    },
+    {
+      id: 'endpoint',
+      part: PART_1,
+      title: 'Endpoint: o endereço',
+      text: 'Todo pedido vai para um endereço, o endpoint. Aqui, /eventos leva aos eventos da agenda.',
+      draw: () => {
+        still(requestCard());
+        appear(0.6, slot('end', '/eventos', 1));
+        appear(
+          1.4,
+          arrow(521, 284, 521, 322, ONE) +
+            box(358, 335, 326, 210, SOFT, 20) +
+            code(521, 382, '/eventos', 34, INK, 'middle') +
+            place(521, 449, icon.calendar, 0.95) +
+            text(521, 528, 'eventos'),
+        );
+        appear(
+          2.4,
+          `<g opacity=".5">${box(16, 335, 326, 210, SOFT, 20) + code(179, 382, '/contatos', 34, INK, 'middle') + place(179, 449, icon.person, 0.9) + text(179, 528, 'outro endereço', 30)}</g>`,
+        );
+      },
+    },
+    {
+      id: 'get-post',
+      part: PART_1,
+      title: 'Método: a ação',
+      text: 'O método diz o que fazer. No mesmo endereço, GET busca e POST cria.',
+      draw: () => {
+        still(requestCard() + slot('end', '/eventos', 0));
+        appear(
+          0.5,
+          box(16, 300, 326, 245, SOFT, 20) +
+            code(179, 358, 'GET', 46, INK, 'middle') +
+            place(105, 440, icon.calendar, 1.05) +
+            arrow(170, 440, 226, 440) +
+            place(282, 440, icon.eye, 0.85) +
+            text(179, 528, 'busca', 32),
+        );
+        travel(0.9, [119, 71], [119, 330], code(0, 0, 'GET', 34, PAPER, 'middle'));
+        appear(
+          2.2,
+          box(358, 300, 326, 245, ONE, 20) +
+            code(521, 358, 'POST', 46, ON, 'middle') +
+            place(
+              435,
+              440,
+              `<path d="M0-32V32M-32 0H32" stroke="${ON}" stroke-width="14" stroke-linecap="round"/>`,
+            ) +
+            arrow(485, 440, 535, 440, ON) +
+            box(555, 384, 112, 112, PAPER, 14) +
+            place(611, 440, icon.calendar, 0.95) +
+            text(480, 528, 'cria', 32, ON),
+        );
+        appear(3, slot('met', 'POST', 1));
+      },
+    },
+    {
+      id: 'patch-delete',
+      part: PART_1,
+      title: 'PATCH e DELETE',
+      text: 'PATCH altera um evento que já existe. DELETE apaga o evento.',
+      draw: () => {
+        still(
+          eventCard(128, 140, 'sexta, 9:00') +
+            line(30, 285, 670, 285, SOFT) +
+            eventCard(128, 430, 'sexta, 10:00'),
+        );
+        appear(
+          0.6,
+          pill(350, 95, 170, 'PATCH', ONE, ON, 36) +
+            arrow(262, 155, 438, 155, ONE) +
+            text(350, 208, 'altera', 34),
+        );
+        appear(
+          1.4,
+          box(460, 85, 224, 110, SOFT, 14) +
+            text(572, 134, 'Dentista', 38) +
+            box(474, 144, 196, 42, INK, 8) +
+            text(572, 176, 'sexta, 10:00', 30, PAPER),
+        );
+        appear(
+          2.6,
+          pill(350, 385, 180, 'DELETE', ONE, ON, 36) +
+            arrow(262, 445, 438, 445, ONE) +
+            text(350, 498, 'apaga', 34),
+        );
+        appear(
+          3.4,
+          box(460, 375, 224, 110, 'none', 14, `stroke="${INK}" stroke-width="4" stroke-dasharray="9 10"`) +
+            place(572, 430, icon.trash, 0.85),
+        );
+      },
+    },
+    {
+      id: 'header',
+      part: PART_1,
+      title: 'Header: quem está pedindo',
+      text: 'O header leva informações sobre o pedido. Aqui, leva a chave que prova quem você é.',
+      draw: () => {
+        still(requestCard() + slot('met', 'POST', 0) + slot('end', '/eventos', 0));
+        appear(0.6, slot('hea', HEADER, 1));
+        appear(
+          1.6,
+          arrow(350, 284, 350, 330, ONE) +
+            box(16, 345, 668, 200, SOFT, 20) +
+            place(170, 445, icon.key, 1.9) +
+            text(470, 430, 'chave de acesso', 38) +
+            text(470, 480, 'prova quem pede', 32),
+        );
+      },
+    },
+    {
+      id: 'body',
+      part: PART_1,
+      title: 'Body: os dados',
+      text: 'O body leva os dados do evento. Eles vão em JSON, um formato de texto que os sistemas entendem.',
+      draw: () => {
+        still(requestCard() + slot('met', 'POST', 0) + slot('end', '/eventos', 0) + slot('hea', HEADER, 0));
+        appear(0.6, slot('bod', BODY, 1));
+        appear(
+          1.6,
+          arrow(350, 284, 350, 330, ONE) +
+            box(16, 345, 668, 200, SOFT, 20) +
+            place(150, 445, icon.calendar, 1.5) +
+            text(460, 435, 'Dentista', 46) +
+            text(460, 490, 'sexta, 10h', 38),
+        );
+      },
+    },
+    {
+      id: 'status',
+      part: PART_1,
+      title: 'Status: o resultado',
+      text: 'A resposta traz um número, o status. Com a chave, 201: criado; sem ela, 401: não autorizado.',
+      draw: () => {
+        [
+          [140, 1],
+          [410, 0],
+        ].forEach(([y, g], n) => {
+          const t = 0.4 + n * 2.2;
+          appear(
+            t,
+            box(16, y - 85, 290, 170, INK, 18) +
+              code(161, y - 22, 'POST /eventos', 32, PAPER, 'middle') +
+              (g
+                ? place(161, y + 36, icon.key.replaceAll('--one', '--stage'), 0.8)
+                : text(161, y + 48, 'sem chave', 32, PAPER)),
+          );
+          appear(t + 0.6, arrow(318, y, 362, y, ONE) + place(420, y, badge('API'), 1.05));
+          appear(
+            t + 1.3,
+            arrow(478, y, 516, y, ONE) +
+              (g
+                ? box(528, y - 85, 158, 170, INK, 18) +
+                  place(
+                    607,
+                    y - 38,
+                    `<path d="M-24 2l16 16 32-38" fill="none" stroke="${PAPER}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>`,
+                  ) +
+                  code(607, y + 34, '201', 50, PAPER, 'middle') +
+                  text(607, y + 68, 'criado', 28, PAPER)
+                : box(
+                    530,
+                    y - 83,
+                    154,
+                    166,
+                    'none',
+                    18,
+                    `stroke="${INK}" stroke-width="5" stroke-dasharray="10 10"`,
+                  ) +
+                  place(
+                    607,
+                    y - 38,
+                    `<path d="M-17-17L17 17M17-17L-17 17" stroke="${INK}" stroke-width="11" stroke-linecap="round"/>`,
+                  ) +
+                  code(607, y + 34, '401', 50, INK, 'middle') +
+                  text(607, y + 68, 'barrado', 28)),
+          );
+        });
+      },
+    },
+    {
+      id: 'check-post',
+      part: 'Pausa: sua vez',
+      question: 'Qual pedido cria um evento novo?',
+      height: 190,
+      draw: () =>
+        labeled('phone', 90, 75, 'Programa', 1.2) +
+        arrow(165, 85, 245, 85) +
+        unknown(305, 85) +
+        arrow(365, 85, 445, 85) +
+        eventCard(570, 85, 'sexta, 10h'),
+      options: [
+        {
+          label: '<code>GET /eventos</code>',
+          why: 'GET só busca os eventos que já existem.',
+          review: 'get-post',
+        },
+        { label: '<code>POST /eventos</code>', why: 'POST cria um evento novo.', right: true },
+        {
+          label: '<code>PATCH /eventos/7</code>',
+          why: 'PATCH altera um evento que já existe.',
+          review: 'patch-delete',
+        },
+      ],
+    },
+    {
+      id: 'problem',
+      part: PART_2,
+      title: 'O problema: cada API é de um jeito',
+      text: 'Cada API tem endereços e regras próprias. Sem um padrão, cada app de IA precisa de uma ligação para cada sistema.',
+      draw: () => {
+        still(threeByThree());
+        let n = 0;
+        for (const a of [100, 270, 440])
+          for (const b of [100, 270, 440]) appear(0.5 + 0.3 * n++, line(150, a, 545, b, ONE));
+        appear(3.4, pill(350, 528, 250, '9 ligações', ONE, ON));
+      },
+    },
+    {
+      id: 'mcp',
+      part: PART_2,
+      title: 'MCP: um padrão só',
+      text: 'MCP é um padrão aberto para ligar apps de IA a sistemas. Cada lado se adapta uma única vez.',
+      draw: () => {
+        still(threeByThree());
+        appear(0.5, box(275, 55, 150, 430, TWO, 20) + text(350, 288, 'MCP', 54, ON));
+        [100, 270, 440].forEach((y, i) => {
+          appear(1.2 + i * 0.3, line(150, y, 262, y, TWO));
+          appear(2.1 + i * 0.3, line(438, y, 545, y, TWO));
+        });
+        appear(3.2, pill(350, 528, 250, '6 ligações', TWO, ON));
+      },
+    },
+    {
+      id: 'host-client',
+      part: PART_2,
+      title: 'Host e client',
+      text: 'O host é o app de IA que você usa. Dentro dele, cada client cuida de uma conexão.',
+      draw: () => {
+        appear(
+          0.4,
+          box(16, 30, 450, 500, SOFT, 22) +
+            text(241, 90, 'Host', 46, TWO) +
+            place(125, 285, icon.ai, 1.4) +
+            text(125, 395, 'app de IA', 30),
+        );
+        [
+          [190, 'calendar'],
+          [400, 'mail'],
+        ].forEach(([y, k], i) => {
+          appear(1.4 + i * 0.8, box(262, y - 42, 180, 84, INK, 14) + text(352, y + 13, 'Client', 38, PAPER));
+          appear(1.8 + i * 0.8, arrow(452, y, 545, y, TWO) + place(618, y, icon[k], 1.15));
+        });
+      },
+    },
+    {
+      id: 'server',
+      part: PART_2,
+      title: 'Server: a ponte',
+      text: 'O server mostra à IA o que o sistema sabe fazer. Por trás, ele costuma chamar a API.',
+      draw: () => {
+        const y = 50;
+        still(hostBox(y));
+        appear(
+          0.5,
+          arrow(314, y + 130, 384, y + 130, TWO) +
+            serverBox(y, text(539, y + 135, 'criar evento', 34) + text(539, y + 185, 'ver a semana', 34)),
+        );
+        appear(1.6, apiBelow(y));
+        appear(2.3, calendarBelow(y));
+      },
+    },
+    {
+      id: 'tool-resource',
+      part: PART_2,
+      title: 'Tool e resource',
+      text: 'Uma tool é uma ação que a IA pode executar. Um resource é um conteúdo que ela pode ler.',
+      draw: () => {
+        still(box(16, 10, 668, 66, TWO, 18) + text(350, 56, 'Server', 40, ON));
+        appear(
+          0.5,
+          box(16, 92, 326, 455, SOFT, 20) +
+            place(85, 160, icon.bolt, 0.95) +
+            text(130, 177, 'Tool', 48, INK, 'start') +
+            box(32, 235, 294, 66, INK, 12) +
+            code(179, 279, 'criar_evento', 34, PAPER, 'middle'),
+        );
+        appear(
+          1.3,
+          plus(115, 405, 1, TWO, ON) + place(240, 405, icon.calendar, 1.15) + text(179, 515, 'faz algo'),
+        );
+        appear(
+          2.4,
+          box(358, 92, 326, 455, SOFT, 20) +
+            place(422, 160, icon.book, 0.8) +
+            text(474, 174, 'Resource', 42, INK, 'start') +
+            box(374, 235, 294, 66, INK, 12) +
+            code(521, 279, 'agenda://semana', 30, PAPER, 'middle'),
+        );
+        appear(
+          3.2,
+          ['seg  9:00', 'qua 18:00', 'sex 10:00']
+            .map(
+              (s, i) =>
+                box(390, 318 + i * 52, 262, 44, PAPER, 8) + code(521, 350 + i * 52, s, 29, INK, 'middle'),
+            )
+            .join('') + text(521, 515, 'só leitura'),
+        );
+      },
+    },
+    {
+      id: 'prompt',
+      part: PART_2,
+      title: 'Prompt',
+      text: 'No MCP, um prompt é um modelo pronto de instrução. Você escolhe um, e a IA já sabe o que fazer.',
+      draw: () => {
+        still(labeled('person', 90, 75, 'você', 1));
+        appear(
+          0.5,
+          arrow(160, 75, 215, 75) +
+            box(230, 30, 454, 90, INK, 16) +
+            code(457, 87, '/planejar_semana', 38, PAPER, 'middle'),
+        );
+        appear(
+          1.5,
+          arrow(457, 132, 457, 176, TWO) +
+            box(16, 190, 668, 150, SOFT, 20) +
+            place(85, 265, icon.note, 1) +
+            text(150, 250, '“Leia minha agenda e ache', 36, INK, 'start') +
+            text(150, 302, '3 horários livres”', 36, INK, 'start'),
+        );
+        appear(2.6, arrow(350, 352, 350, 394, TWO) + place(350, 470, icon.ai, 1.25));
+      },
+    },
+    {
+      id: 'tools-list',
+      part: PART_2,
+      title: 'tools/list: o que você oferece?',
+      text: 'O client pergunta quais tools existem com tools/list. A resposta diz o que cada uma faz e quais dados ela pede.',
+      draw: () => {
+        still(twoSides());
+        travel(0.4, [121, 150], [579, 150], pill(0, 0, 200, 'tools/list', INK));
+        appear(1.5, arrow(60, 170, 640, 170, INK) + code(350, 150, 'tools/list', 34, INK, 'middle'));
+        appear(2.3, arrow(640, 240, 60, 240, TWO) + text(350, 220, 'lista de tools', 32));
+        ['criar_evento|pede: título, dia e hora', 'apagar_evento|pede: qual evento'].forEach((s, i) => {
+          const [a, b] = s.split('|'),
+            y = 270 + i * 140;
+          appear(
+            3 + i * 0.5,
+            box(16, y, 668, 126, SOFT, 18) +
+              place(75, y + 63, icon.bolt, 0.85) +
+              code(130, y + 54, a, 36, INK) +
+              text(130, y + 98, b, 31, INK, 'start'),
+          );
+        });
+      },
+    },
+    {
+      id: 'tools-call',
+      part: PART_2,
+      title: 'tools/call: faça isto',
+      text: 'A IA escolhe a tool e preenche os dados. O client envia tudo com tools/call, em formato JSON-RPC.',
+      draw: () => {
+        still(twoSides());
+        travel(0.4, [121, 150], [579, 150], pill(0, 0, 200, 'tools/call', INK));
+        appear(1.5, arrow(60, 170, 640, 170, INK) + code(350, 150, 'tools/call', 34, INK, 'middle'));
+        appear(2.2, box(16, 200, 668, 345, INK, 20));
+        [
+          ['{ "jsonrpc": "2.0",', 0],
+          ['"method": "tools/call",', 1],
+          ['"params": {', 1],
+          ['"name": "criar_evento",', 2],
+          ['"arguments": {"titulo":"Dentista",', 2],
+          ['"dia":"sexta", "hora":"10h"}', 3],
+          ['} }', 1],
+        ].forEach(([s, n], i) =>
+          appear(
+            2.4 + i * 0.35,
+            (i == 1 || i == 3 ? box(30 + n * 28, 208 + i * 47, s.length * 16.3 + 24, 42, TWO, 8) : '') +
+              code(42 + n * 28, 239 + i * 47, s, 27, i == 1 || i == 3 ? ON : PAPER),
+          ),
+        );
+      },
+    },
+    {
+      id: 'only-api',
+      part: PART_3,
+      title: 'Só com API',
+      text: 'O programador escreve o pedido inteiro no código. Método, endpoint, header e body já ficam definidos.',
+      draw: () => {
+        still(text(350, 36, 'Marcar dentista, sexta às 10h', 36) + requestCard(35));
+        [
+          ['met', 'POST'],
+          ['end', '/eventos'],
+          ['hea', HEADER],
+          ['bod', BODY],
+        ].forEach(([k, s], i) => appear(0.8 + i * 0.6, slot(k, s, 1, 35)));
+        appear(0.4, labeled('developer', 110, 405, 'Programador', 1.4));
+        appear(3.4, arrow(190, 405, 265, 405, ONE) + place(335, 405, badge('API'), 1.3));
+        appear(4.1, arrow(405, 405, 480, 405, ONE) + labeled('calendar', 565, 405, 'Agenda', 1.4));
+        appear(4.7, pill(335, 520, 210, '201 criado'));
+      },
+    },
+    {
+      id: 'complete-request',
+      part: 'Exemplo prático: sua vez',
+      question: 'O dentista mudou para as 11h. Complete o pedido.',
+      height: 420,
+      inline: true,
+      draw: (ok) =>
+        requestCard() +
+        (ok ? slot('met', 'PATCH', 1) : box(36, 40, 166, 62, PAPER, 10) + text(119, 86, '?', 44)) +
+        slot('end', '/eventos/7', 0) +
+        slot('hea', HEADER, 0) +
+        slot('bod', '{ "hora": "11h" }', 0) +
+        eventCard(130, 350, 'sexta, 10h') +
+        arrow(262, 365, 438, 365, ONE) +
+        text(350, 340, 'evento 7', 32) +
+        eventCard(570, 350, 'sexta, 11h'),
+      options: [
+        { label: '<code>GET</code>', why: 'GET só busca. O evento continuaria às 10h.', review: 'get-post' },
+        {
+          label: '<code>POST</code>',
+          why: 'POST criaria um segundo dentista na agenda.',
+          review: 'get-post',
+        },
+        { label: '<code>PATCH</code>', why: 'PATCH altera o evento 7, que já existe.', right: true },
+      ],
+    },
+    {
+      id: 'with-mcp',
+      part: PART_3,
+      title: 'Com MCP',
+      text: 'Você pede em português, e a IA escolhe a tool. O server recebe e chama a mesma API.',
+      draw: () => {
+        const y = 100;
+        still(
+          box(16, 4, 668, 70, INK, 20) + text(350, 51, '“Marque o dentista na sexta, às 10h”', 35, PAPER),
+        );
+        appear(0.7, hostBox(y));
+        appear(
+          1.7,
+          arrow(314, y + 130, 384, y + 130, TWO) +
+            serverBox(
+              y,
+              place(539, y + 112, icon.bolt, 0.6) + code(539, y + 190, 'criar_evento', 33, INK, 'middle'),
+            ),
+        );
+        appear(2.8, apiBelow(y));
+        appear(
+          3.6,
+          arrow(470, y + 356, 425, y + 356, ONE) +
+            place(355, y + 356, icon.calendar, 1.1) +
+            box(24, y + 301, 240, 110, SOFT, 14) +
+            text(144, y + 350, 'Dentista', 38) +
+            text(144, y + 392, 'sexta às 10h', 31),
+        );
+      },
+    },
+    {
+      id: 'not-a-replacement',
+      part: PART_3,
+      title: 'MCP não substitui a API',
+      text: 'O programador vai direto à API. A IA chega à mesma API passando pelo MCP.',
+      draw: () => {
+        still(
+          place(420, 270, badge('API'), 1.35) +
+            arrow(492, 270, 540, 270, ONE) +
+            labeled('calendar', 615, 270, 'Agenda', 1.3),
+        );
+        appear(0.6, labeled('developer', 112, 100, 'Programador', 1.25) + arrow(185, 125, 345, 225, ONE));
+        appear(1.8, labeled('ai', 90, 420, 'IA', 1.25));
+        appear(2.5, arrow(160, 420, 190, 420, TWO) + place(265, 420, badge('MCP', TWO, 108), 1.15));
+        appear(3.2, arrow(332, 385, 372, 345, TWO));
+      },
+    },
+    {
+      id: 'side-by-side',
+      part: PART_3,
+      title: 'Lado a lado',
+      text: 'Na API, o programador define o pedido no código. No MCP, a IA escolhe a tool na hora.',
+      draw: () => {
+        appear(
+          0.4,
+          box(16, 10, 326, 400, ONE, 24) +
+            text(179, 78, 'API', 58, ON) +
+            box(54, 100, 250, 180, PAPER, 20) +
+            place(179, 190, icon.developer, 1.45) +
+            text(179, 332, 'programador', 36, ON) +
+            text(179, 378, 'escreve o pedido', 33, ON),
+        );
+        appear(
+          1.6,
+          box(358, 10, 326, 400, TWO, 24) +
+            text(521, 78, 'MCP', 58, ON) +
+            box(396, 100, 250, 180, PAPER, 20) +
+            place(521, 194, icon.ai, 1.45) +
+            text(521, 332, 'IA', 36, ON) +
+            text(521, 378, 'escolhe a tool', 33, ON),
+        );
+        appear(
+          2.8,
+          box(16, 430, 668, 115, SOFT, 22) +
+            place(110, 488, icon.calendar, 0.95) +
+            text(400, 502, 'o mesmo evento', 46),
+        );
+      },
+    },
+    {
+      id: 'final-1',
+      final: true,
+      question: 'Você pede isso a um app de IA com MCP. Quem escolhe a tool?',
+      height: 150,
+      draw: () =>
+        place(70, 75, icon.person, 1.15) +
+        box(150, 18, 400, 114, SOFT, 22) +
+        text(350, 66, '“Onde está minha', 34) +
+        text(350, 108, 'encomenda?”', 34) +
+        place(635, 75, icon.package, 1),
+      options: [
+        {
+          label: 'O programador',
+          why: 'Ele define o pedido quando usa a API direto no código.',
+          review: 'side-by-side',
+        },
+        {
+          label: 'O server',
+          why: 'O server mostra as tools, mas não decide qual usar.',
+          review: 'tools-list',
+        },
+        { label: 'A IA', why: 'Ela lê a lista de tools e escolhe a certa.', right: true },
+      ],
+    },
+    {
+      id: 'final-2',
+      final: true,
+      question: 'Um site sem IA faz sempre este mesmo pedido. O que ele usa?',
+      height: 190,
+      draw: () =>
+        labeled('browser', 75, 75, 'Site', 1.2) +
+        arrow(155, 75, 200, 75) +
+        box(214, 35, 290, 80, INK, 14) +
+        code(359, 86, 'GET /previsao', 32, PAPER, 'middle') +
+        arrow(518, 75, 563, 75) +
+        place(
+          625,
+          75,
+          '<circle cx="16" cy="-14" r="24" fill="var(--soft)"/><path d="M-32 30a20 20 0 0 1 2-40 26 26 0 0 1 48 6 17 17 0 0 1 2 34z" fill="var(--ink)"/>',
+          1.1,
+        ) +
+        text(625, 159, 'Previsão', 30),
+      options: [
+        {
+          label: 'Só o MCP',
+          why: 'O MCP liga apps de IA a sistemas, e esse site não usa IA.',
+          review: 'mcp',
+        },
+        { label: 'Só a API', why: 'O pedido é fixo no código, então a API basta.', right: true },
+        {
+          label: 'O MCP e a API',
+          why: 'Não há IA para escolher nada: o pedido já está pronto.',
+          review: 'only-api',
+        },
+      ],
+    },
+    {
+      id: 'final-3',
+      final: true,
+      question: 'Qual é a relação entre MCP e API?',
+      height: 150,
+      draw: () =>
+        place(180, 75, badge('MCP', TWO, 108), 1.25) +
+        line(262, 75, 292, 75) +
+        unknown(350, 75) +
+        line(408, 75, 438, 75) +
+        place(515, 75, badge('API'), 1.25),
+      options: [
+        {
+          label: 'O MCP pode usar a API',
+          why: 'O server do MCP costuma chamar a API do sistema.',
+          right: true,
+        },
+        {
+          label: 'O MCP substitui a API',
+          why: 'A API continua lá, fazendo o trabalho por trás.',
+          review: 'not-a-replacement',
+        },
+        {
+          label: 'O MCP é igual à API',
+          why: 'Uma é a porta de um sistema; o outro liga a IA a vários.',
+          review: 'mcp',
+        },
+      ],
+    },
+  ],
+});
+})();
 }</script></body></html>
