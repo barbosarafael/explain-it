@@ -98,6 +98,28 @@ class Command(Base):
         self.assertEqual(self.explain("O que é cache?", "--no-open")[1], other)
         self.assertEqual(len(self.opened), 2)
 
+    def test_list_shows_finished_lessons_newest_first(self):
+        self.assertEqual(self.explain("--list"), (0, "Nenhuma explicação pronta ainda.", ""))
+        lessons = self.dir / "lessons"
+        for name, question, created in (
+            ("a", "Velha?", "2026-01-05T08:05:00-03:00"),
+            ("b", "Repetida?", "2026-12-31T14:30:00-03:00"),
+            ("b-v2", "Repetida?", "2026-06-01T10:00:00-03:00"),
+            ("c", "Quebrada?", None),
+        ):
+            (lessons / name).mkdir(parents=True)
+            if created:
+                record = {"question": question, "created": created, "size": "short"}
+                (lessons / name / "lesson.json").write_text(json.dumps(record), encoding="utf-8")
+        (lessons / "c" / "index.html").write_text("failed", encoding="utf-8")
+        (lessons / "d").mkdir()
+        (lessons / "d" / "lesson.json").write_text("{not json", encoding="utf-8")
+        code, out, _ = self.explain("--list")
+        self.assertEqual(code, 0)
+        self.assertEqual(out.splitlines(), [
+            "Repetida? - 31/12/2026 14:30", "Repetida? - 01/06/2026 10:00", "Velha? - 05/01/2026 08:05",
+        ])
+
     def test_problems_with_the_ai_are_explained(self):
         for code, words in (("import sys; sys.exit('not signed in')", "not signed in"), ("print('Desculpe, não consigo.')", "sem uma aula")):
             os.environ["EXPLAIN_IT_AI"] = str(self.program("fake-ai", code))
