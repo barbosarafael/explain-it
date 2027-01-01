@@ -138,6 +138,19 @@ def size_option(value):
     return size
 
 
+def list_lines():
+    """One line per finished lesson, newest first: the question and the date."""
+    found = []
+    for folder in lessons_folder().glob("*"):
+        try:
+            record = json.loads((folder / "lesson.json").read_text(encoding="utf-8"))
+            found.append((datetime.fromisoformat(record["created"]), " ".join(str(record["question"]).split())))
+        except (OSError, ValueError, KeyError, TypeError):  # not finished, or a broken record: leave it out
+            continue
+    found.sort(key=lambda item: item[0].timestamp(), reverse=True)
+    return [f"{question} - {when:%d/%m/%Y %H:%M}" for when, question in found]
+
+
 def main(argv=None):
     for stream in (sys.stdin, sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):  # accents come out right in any Windows terminal
@@ -150,7 +163,11 @@ def main(argv=None):
     parser.add_argument("--new", action="store_true", help="create another lesson even if one exists")
     parser.add_argument("--no-open", action="store_true", help="do not open the browser")
     parser.add_argument("--box", action="store_true", help="ask for the question in a small window")
+    parser.add_argument("--list", action="store_true", help="list every finished lesson, newest first")
     args = parser.parse_args(argv)
+    if args.list:
+        print("\n".join(list_lines()) or "Nenhuma explicação pronta ainda.")
+        return 0
     if args.box:
         from .box import run
 
